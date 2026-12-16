@@ -77,10 +77,13 @@ void MainWindow::addExistingTabsFromFile()
         {
             Session* session = Session::createSessionFromFile(fileName);
 
-            ui_->tabWidget->addTab(ConsoleTabFactory::createTabFromSession(session));
+            if (session)
+            {
+                ui_->tabWidget->addTab(ConsoleTabFactory::createTabFromSession(session));
+            }
         }
     }
-    else
+    if (ui_->tabWidget->count() == 0)
     {
         ui_->tabWidget->addTab(ConsoleTabFactory::createTab());
     }

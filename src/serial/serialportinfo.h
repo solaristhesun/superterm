@@ -29,6 +29,7 @@ public:
     SerialPortInfo();
     SerialPortInfo(QSerialPortInfo portInfo);
     SerialPortInfo(const SerialPortInfo& other);
+    SerialPortInfo& operator=(const SerialPortInfo& other) = default;
     ~SerialPortInfo();
 
     QString description() const;

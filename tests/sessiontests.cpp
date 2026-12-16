@@ -12,6 +12,11 @@ TEST(SessionTests, testTest)
     ASSERT_TRUE(true);
 }
 
+TEST(SessionTests, missingSessionFileIsNotRestored)
+{
+    EXPECT_EQ(nullptr, Session::createSessionFromFile("missing-session-directory/session.session"));
+}
+
 TEST(SessionTests, serializesHighlightingsAndSessionProperties)
 {
     qRegisterMetaType<Highlighting>("Highlighting");
@@ -41,6 +46,7 @@ TEST(SessionTests, serializesHighlightingsAndSessionProperties)
         }
 
         Session* restored = Session::createSessionFromFile("superterm_serialization-test.session");
+        ASSERT_NE(nullptr, restored);
         EXPECT_EQ(original.getDeviceName(), restored->getDeviceName());
         EXPECT_EQ(original.getBaudRate(), restored->getBaudRate());
         EXPECT_TRUE(restored->getUseTimeStamps());
@@ -53,6 +59,7 @@ TEST(SessionTests, serializesHighlightingsAndSessionProperties)
 
     original.saveToFile();
     Session* restored = Session::createSessionFromFile("superterm_serialization-test.session");
+    ASSERT_NE(nullptr, restored);
     ASSERT_EQ(1, restored->getHighlights().size());
     EXPECT_EQ(highlighting.pattern, restored->getHighlights().first().value<Highlighting>().pattern);
     delete restored;

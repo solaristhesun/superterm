@@ -45,7 +45,11 @@ Session* Session::createSessionFromFile(const QString& fileName)
 {
     QFile file(QCoreApplication::applicationDirPath() + "/" + fileName);
 
-    file.open(QIODevice::ReadOnly);
+    if (!file.open(QIODevice::ReadOnly))
+    {
+        qWarning() << "Failed to open session" << file.fileName() << file.errorString();
+        return nullptr;
+    }
     QDataStream in(&file);
     in.setVersion(SessionStreamVersion);
 

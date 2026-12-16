@@ -73,8 +73,14 @@ int main(int argc, char* argv[])
         DefaultSettings::writeDefaults();
 
         QTranslator qtTranslator;
-        qtTranslator.load("qt_" + QLocale::system().name(), QLibraryInfo::path(QLibraryInfo::TranslationsPath));
-        a.installTranslator(&qtTranslator);
+        if (qtTranslator.load("qt_" + QLocale::system().name(), QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+        {
+            a.installTranslator(&qtTranslator);
+        }
+        else
+        {
+            qDebug() << "No Qt translation available for" << QLocale::system().name();
+        }
 
         QTranslator appTranslator;
 
@@ -82,8 +88,14 @@ int main(int argc, char* argv[])
         qDebug() << "using language " << languageCode;
 
         // load the new translator
-        appTranslator.load(QString(":/i18n/superterm_%1.qm").arg(languageCode));
-        a.installTranslator(&appTranslator);
+        if (appTranslator.load(QString(":/i18n/superterm_%1.qm").arg(languageCode)))
+        {
+            a.installTranslator(&appTranslator);
+        }
+        else
+        {
+            qDebug() << "No application translation available for" << languageCode;
+        }
 
         PortEnumerator portEnumerator;
         ConsoleTabFactory::setPortEnumerator(&portEnumerator);

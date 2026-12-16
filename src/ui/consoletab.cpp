@@ -228,7 +228,11 @@ void ConsoleTab::onConfigurationChanged(const QString& config)
     qDebug() << fileName;
 
     QFile file(fileName);
-    file.open(QIODevice::ReadOnly);
+    if (!file.open(QIODevice::ReadOnly))
+    {
+        qWarning() << "Failed to open configuration" << fileName << file.errorString();
+        return;
+    }
 
     QXmlStreamReader xml(&file);
 
@@ -286,13 +290,22 @@ void ConsoleTab::showSaveDialog()
                                                     "",
                                                     tr("superterm configurations (*.xml)"));
 
+    if (fileName.isEmpty())
+    {
+        return;
+    }
+
     if (!fileName.endsWith(".xml"))
     {
         fileName += ".xml";
     }
 
     QFile file(fileName);
-    file.open(QIODevice::WriteOnly);
+    if (!file.open(QIODevice::WriteOnly))
+    {
+        qWarning() << "Failed to save configuration" << fileName << file.errorString();
+        return;
+    }
 
     QXmlStreamWriter xmlWriter(&file);
     xmlWriter.setAutoFormatting(true);

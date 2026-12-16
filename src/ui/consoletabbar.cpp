@@ -140,7 +140,8 @@ void ConsoleTabBar::mouseMoveEvent(QMouseEvent* event)
         return;
     }
 
-    if (!dragging_ && (event->globalPos() - dragStart_).manhattanLength() < QApplication::startDragDistance())
+    const QPoint mouseGlobalPos = event->globalPosition().toPoint();
+    if (!dragging_ && (mouseGlobalPos - dragStart_).manhattanLength() < QApplication::startDragDistance())
     {
         QTabBar::mouseMoveEvent(event);
         return;
@@ -148,7 +149,7 @@ void ConsoleTabBar::mouseMoveEvent(QMouseEvent* event)
     dragging_ = true;
 
     QPoint pos = event->pos();
-    QPoint globalPos = event->globalPos() - (newMainWindow_ ? detachedOffset_ : offset_);
+    QPoint globalPos = mouseGlobalPos - (newMainWindow_ ? detachedOffset_ : offset_);
 
     MainWindow* currentWindow = newMainWindow_ ? newMainWindow_ : qobject_cast<MainWindow*>(window());
 
@@ -163,7 +164,8 @@ void ConsoleTabBar::mouseMoveEvent(QMouseEvent* event)
         currentWindow->move(globalPos);
 
         // check if tab is over tabbar of other mainwindow
-        for (QWidget* widget : QApplication::topLevelWidgets())
+        const auto topLevelWidgets = QApplication::topLevelWidgets();
+        for (QWidget* widget : topLevelWidgets)
         {
             MainWindow* otherWindow = qobject_cast<MainWindow*>(widget);
             if (otherWindow && otherWindow != currentWindow && otherWindow->isVisible())
@@ -171,7 +173,7 @@ void ConsoleTabBar::mouseMoveEvent(QMouseEvent* event)
                 QRect tabBarRect = otherWindow->getTabBarRect();
 
                 // check if mouse is in tabbar rect
-                if (tabBarRect.contains(event->globalPos()))
+                if (tabBarRect.contains(mouseGlobalPos))
                 {
                     // move tab to other mainwindow
                     otherWindow->attachTab(currentWindow->detachTab());
@@ -203,7 +205,7 @@ void ConsoleTabBar::mouseMoveEvent(QMouseEvent* event)
                 newMainWindow_->hide();
                 newMainWindow_->setGeometry(currentWindow->geometry());
                 newMainWindow_->show();
-                newMainWindow_->move(event->globalPos() - detachedOffset_);
+                newMainWindow_->move(mouseGlobalPos - detachedOffset_);
 
                 emit tabDetached(currentIndex());
             }
@@ -227,7 +229,7 @@ void ConsoleTabBar::mousePressEvent(QMouseEvent* event)
         dragging_ = false;
         if (dragPending_)
         {
-            dragStart_ = event->globalPos();
+            dragStart_ = event->globalPosition().toPoint();
             offset_ = dragStart_ - mainWindow->frameGeometry().topLeft();
             detachedOffset_ = offset_ - (tabRect(tabIndex).topLeft() - tabRect(0).topLeft());
         }
