@@ -20,6 +20,8 @@
 #define PORTOBSERVER_H
 
 #include <QThread>
+#include <QMutex>
+#include <QString>
 
 class QSerialPort;
 
@@ -28,21 +30,24 @@ class PortObserver : public QThread
     Q_OBJECT
 
 public:
-    PortObserver();
+    explicit PortObserver(QObject* parent = nullptr);
     ~PortObserver();
 
     void setActive(bool bActive);
     void setPort(QSerialPort* port);
+    void setReconnecting(bool reconnecting);
 
-    void run();
+    void run() override;
 
 signals:
 
     void disconnected();
 
 private:
-    bool         bActive_;
-    QSerialPort* port_;
+    QMutex  mutex_;
+    bool    bActive_;
+    bool    reconnecting_;
+    QString portName_;
 };
 
 #endif // PORTOBSERVER_H

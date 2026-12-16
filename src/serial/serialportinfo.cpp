@@ -28,7 +28,6 @@ SerialPortInfo::SerialPortInfo()
 }
 SerialPortInfo::SerialPortInfo(QSerialPortInfo portInfo)
     : portInfo_(portInfo)
-    , bBusy_(portInfo.isBusy()) // cache busy info, because it is sometimes slow
 {
     // currently empty
 }
@@ -36,7 +35,6 @@ SerialPortInfo::SerialPortInfo(QSerialPortInfo portInfo)
 SerialPortInfo::SerialPortInfo(const SerialPortInfo& other)
 {
     portInfo_ = other.portInfo_;
-    bBusy_ = other.bBusy_;
 }
 
 SerialPortInfo::~SerialPortInfo()
@@ -61,11 +59,6 @@ QString SerialPortInfo::shortName() const
 #else
     return portName();
 #endif
-}
-
-bool SerialPortInfo::isBusy() const
-{
-    return bBusy_;
 }
 
 bool SerialPortInfo::compare(const SerialPortInfo& first, const SerialPortInfo& second)

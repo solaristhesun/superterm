@@ -52,6 +52,10 @@ private:
     QPushButton* addTabButton_;
     MainWindow*  newMainWindow_;
     QPoint       offset_;
+    QPoint       detachedOffset_;
+    QPoint       dragStart_;
+    bool         dragPending_;
+    bool         dragging_;
 };
 
 #endif // CONSOLETABBAR_H

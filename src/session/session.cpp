@@ -24,6 +24,9 @@
 
 #include "session/session.h"
 
+// Keep existing session files readable after upgrading Qt.
+static constexpr int SessionStreamVersion = QDataStream::Qt_5_11;
+
 Session::Session()
     : bPortConnected_(true)
 {
@@ -44,6 +47,7 @@ Session* Session::createSessionFromFile(const QString& fileName)
 
     file.open(QIODevice::ReadOnly);
     QDataStream in(&file);
+    in.setVersion(SessionStreamVersion);
 
     Session* session = new Session();
     in >> *session;
@@ -67,6 +71,7 @@ void Session::saveToFile()
         qDebug() << "writing session" << fileName;
 
         QDataStream out(&file);
+        out.setVersion(SessionStreamVersion);
         out << *this;
     }
 

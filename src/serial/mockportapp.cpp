@@ -20,6 +20,7 @@
 #include <QLocalSocket>
 #include <QTimer>
 #include <QRandomGenerator>
+#include <QTextStream>
 
 #include "ipc/message.h"
 #include "ipc/messagecodec.h"

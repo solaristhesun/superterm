@@ -46,7 +46,7 @@ public:
     QRect       getTabBarRect() const;
 
 private:
-    bool nativeEvent(const QByteArray& eventType, void* message, long* result);
+    bool nativeEvent(const QByteArray& eventType, void* message, qintptr* result) override;
 
 public slots:
     void onSecondaryInstanceLaunched();

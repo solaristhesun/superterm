@@ -24,6 +24,8 @@ PortItemView::PortItemView(QWidget *parent)
     , ui_(new Ui::PortItemView)
 {
     ui_->setupUi(this);
+    ui_->busyLabel->setStyleSheet("background-color: gray");
+    ui_->busyLabel->setToolTip(tr("Port availability is unknown"));
 }
 
 PortItemView::~PortItemView()
@@ -39,18 +41,6 @@ void PortItemView::setDescription(const QString& description)
 void PortItemView::setPortName(const QString& portName)
 {
     ui_->portNameLabel->setText(portName);
-}
-
-void PortItemView::setBusyFlag(const bool bBusy)
-{
-    if (bBusy)
-    {
-        ui_->busyLabel->setStyleSheet("background-color: red");
-    }
-    else
-    {
-        ui_->busyLabel->setStyleSheet("background-color: green");
-    }
 }
 
 // EOF <stefan@scheler.com>

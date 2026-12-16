@@ -30,9 +30,9 @@ public:
     QColor  color;
 };
 
-Q_DECLARE_METATYPE(Highlighting)
-
 QDataStream& operator<<(QDataStream& out, const Highlighting& v);
 QDataStream& operator>>(QDataStream& in, Highlighting& v);
+
+Q_DECLARE_METATYPE(Highlighting)
 
 #endif // HIGHLIGHTING_H

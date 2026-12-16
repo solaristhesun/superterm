@@ -123,7 +123,7 @@ void MainWindow::onSecondaryInstanceLaunched()
     mainWindow->attachTab(ConsoleTabFactory::createTab());
 }
 
-bool MainWindow::nativeEvent(const QByteArray& eventType, void* message, long*)
+bool MainWindow::nativeEvent(const QByteArray& eventType, void* message, qintptr*)
 {
     bool bEventHandled = false;
 

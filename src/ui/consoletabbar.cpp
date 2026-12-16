@@ -31,6 +31,8 @@ ConsoleTabBar::ConsoleTabBar(QWidget* parent)
     : QTabBar(parent)
     , addTabButton_(new QPushButton(this))
     , newMainWindow_(nullptr)
+    , dragPending_(false)
+    , dragging_(false)
 {
     qDebug() << "ConsoleTabBar::ConsoleTabBar()";
 
@@ -82,15 +84,35 @@ void ConsoleTabBar::showEvent(QShowEvent* event)
 void ConsoleTabBar::mouseReleaseEvent(QMouseEvent* event)
 {
     QTabBar::mouseReleaseEvent(event);
-    newMainWindow_ = nullptr;
+    if (event->button() == Qt::LeftButton)
+    {
+        newMainWindow_ = nullptr;
+        dragPending_ = false;
+        dragging_ = false;
+    }
 }
 
 void ConsoleTabBar::mouseMoveEvent(QMouseEvent* event)
 {
-    QPoint pos = event->pos();
-    QPoint globalPos = event->globalPos() - offset_;
+    if (!dragPending_ || !(event->buttons() & Qt::LeftButton))
+    {
+        dragPending_ = false;
+        dragging_ = false;
+        QTabBar::mouseMoveEvent(event);
+        return;
+    }
 
-    MainWindow* currentWindow = static_cast<MainWindow*>(QApplication::activeWindow());
+    if (!dragging_ && (event->globalPos() - dragStart_).manhattanLength() < QApplication::startDragDistance())
+    {
+        QTabBar::mouseMoveEvent(event);
+        return;
+    }
+    dragging_ = true;
+
+    QPoint pos = event->pos();
+    QPoint globalPos = event->globalPos() - (newMainWindow_ ? detachedOffset_ : offset_);
+
+    MainWindow* currentWindow = newMainWindow_ ? newMainWindow_ : qobject_cast<MainWindow*>(window());
 
     if (!currentWindow)
     {
@@ -105,13 +127,13 @@ void ConsoleTabBar::mouseMoveEvent(QMouseEvent* event)
         // check if tab is over tabbar of other mainwindow
         for (QWidget* widget : QApplication::topLevelWidgets())
         {
-            if (widget->inherits("QMainWindow") && widget != currentWindow)
+            MainWindow* otherWindow = qobject_cast<MainWindow*>(widget);
+            if (otherWindow && otherWindow != currentWindow && otherWindow->isVisible())
             {
-                MainWindow* otherWindow = static_cast<MainWindow*>(widget);
-                QRect        tabBarRect = otherWindow->getTabBarRect();
+                QRect tabBarRect = otherWindow->getTabBarRect();
 
                 // check if mouse is in tabbar rect
-                if (tabBarRect.contains(globalPos))
+                if (tabBarRect.contains(event->globalPos()))
                 {
                     // move tab to other mainwindow
                     otherWindow->attachTab(currentWindow->detachTab());
@@ -120,6 +142,9 @@ void ConsoleTabBar::mouseMoveEvent(QMouseEvent* event)
                     // destroy current main window
                     currentWindow->hide();
                     currentWindow->deleteLater();
+                    newMainWindow_ = nullptr;
+                    dragPending_ = false;
+                    dragging_ = false;
 
                     // FIXME: maybe emit(tabAttached) and move code to CTabWidget
 
@@ -138,9 +163,9 @@ void ConsoleTabBar::mouseMoveEvent(QMouseEvent* event)
             {
                 newMainWindow_ = new MainWindow;
                 newMainWindow_->hide();
-                newMainWindow_->setGeometry(QApplication::activeWindow()->geometry());
+                newMainWindow_->setGeometry(currentWindow->geometry());
                 newMainWindow_->show();
-                newMainWindow_->move(globalPos);
+                newMainWindow_->move(event->globalPos() - detachedOffset_);
 
                 emit tabDetached(currentIndex());
             }
@@ -154,18 +179,21 @@ void ConsoleTabBar::mouseMoveEvent(QMouseEvent* event)
 
 void ConsoleTabBar::mousePressEvent(QMouseEvent* event)
 {
-    QRect rect = tabRect(currentIndex());
-
-    offset_.setX(event->pos().x() - rect.x());
-    offset_.setY(event->pos().y() - rect.y());
-
-    QMainWindow* mainWindow = static_cast<MainWindow*>(QApplication::activeWindow());
-    QSize        decorationSize = mainWindow->frameSize() - mainWindow->size();
-
-    offset_.setX(offset_.x() + decorationSize.width() / 2);
-    offset_.setY(offset_.y() + mainWindow->geometry().y() - mainWindow->frameGeometry().y());
-
     QTabBar::mousePressEvent(event);
+
+    if (event->button() == Qt::LeftButton)
+    {
+        MainWindow* mainWindow = qobject_cast<MainWindow*>(window());
+        const int tabIndex = tabAt(event->pos());
+        dragPending_ = mainWindow && tabIndex >= 0;
+        dragging_ = false;
+        if (dragPending_)
+        {
+            dragStart_ = event->globalPos();
+            offset_ = dragStart_ - mainWindow->frameGeometry().topLeft();
+            detachedOffset_ = offset_ - (tabRect(tabIndex).topLeft() - tabRect(0).topLeft());
+        }
+    }
 }
 
 MainWindow* ConsoleTabBar::getNewMainWindow() const

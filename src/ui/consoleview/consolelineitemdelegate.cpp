@@ -99,7 +99,7 @@ void ConsoleLineItemDelegate::paint(QPainter *painter, const QStyleOptionViewIte
 
         if (i+1 == numLines)
         {
-            lastLineWidth = metrics.width(lineText);
+            lastLineWidth = metrics.horizontalAdvance(lineText);
         }
     }
 
@@ -131,7 +131,7 @@ int ConsoleLineItemDelegate::charsPerLine(const int width) const
 void ConsoleLineItemDelegate::updateFontMetrics()
 {
     QFontMetrics metrics(consoleView_->font());
-    timestampWidth_ = metrics.width(timestampFormat_);
+    timestampWidth_ = metrics.horizontalAdvance(timestampFormat_);
     cursorWidth_ = metrics.averageCharWidth();
     fontHeight_ = metrics.height();
     fontDescent_ = metrics.descent();

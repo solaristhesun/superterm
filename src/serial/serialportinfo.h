@@ -34,13 +34,10 @@ public:
     QString description() const;
     QString portName() const;
     QString shortName() const;
-    bool    isBusy() const;
-
     static bool compare(const SerialPortInfo& first, const SerialPortInfo& second);
 
 private:
     QSerialPortInfo portInfo_;
-    bool            bBusy_;
 };
 
 Q_DECLARE_METATYPE(SerialPortInfo)

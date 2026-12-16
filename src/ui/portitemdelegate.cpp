@@ -43,11 +43,11 @@ void PortItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
 
     if (option.state & QStyle::State_Selected)
     {
-        pal.setColor(QPalette::Background, option.palette.highlight().color());
+        pal.setColor(QPalette::Window, option.palette.highlight().color());
     }
     else
     {
-        pal.setColor(QPalette::Background, QColor("white"));
+        pal.setColor(QPalette::Window, QColor("white"));
     }
 
     if (index.row() == 0)
@@ -58,7 +58,6 @@ void PortItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
 
     view_->setPortName(info.shortName());
     view_->setDescription("[" + info.description() + "]");
-    view_->setBusyFlag(info.isBusy());
     view_->setPalette(pal);
 
     painter->save();

@@ -45,6 +45,7 @@ private:
     QLocalSocket* socket_;
     QSerialPort*  port_;
     PortObserver* observer_;
+    bool          monitoring_;
     bool          bHasSendReconSignal_;
 };
 

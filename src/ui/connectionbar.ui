@@ -320,22 +320,6 @@
    </hints>
   </connection>
   <connection>
-   <sender>comboPorts</sender>
-   <signal>currentIndexChanged(QString)</signal>
-   <receiver>ConnectionBar</receiver>
-   <slot>onComboChanged()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>279</x>
-     <y>15</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>665</x>
-     <y>149</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
    <sender>btnClose</sender>
    <signal>clicked()</signal>
    <receiver>ConnectionBar</receiver>
@@ -343,22 +327,6 @@
    <hints>
     <hint type="sourcelabel">
      <x>1119</x>
-     <y>19</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>569</x>
-     <y>19</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
-   <sender>comboBaudRates</sender>
-   <signal>currentIndexChanged(QString)</signal>
-   <receiver>ConnectionBar</receiver>
-   <slot>onComboChanged()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>452</x>
      <y>19</y>
     </hint>
     <hint type="destinationlabel">

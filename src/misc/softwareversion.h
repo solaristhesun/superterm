@@ -20,7 +20,7 @@
 #define SOFTWAREVERSION_H
 
 #include <QDebug>
-#include <QLatin1Literal>
+#include <QString>
 #include <QtGlobal>
 
 class SoftwareVersion

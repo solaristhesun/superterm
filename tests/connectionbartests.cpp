@@ -1,0 +1,52 @@
+#include "gmock/gmock.h"
+
+#include <QLineEdit>
+#include <QPushButton>
+#include <QSignalSpy>
+
+#include "ui/connectionbar.h"
+#include "ui/portscombobox.h"
+
+TEST(ConnectionBarTests, enablesConnectWhenPortAndBaudRateAreSelected)
+{
+    ConnectionBar bar;
+    auto* ports = bar.findChild<PortsComboBox*>("comboPorts");
+    auto* baudRates = bar.findChild<QComboBox*>("comboBaudRates");
+    auto* connectButton = bar.findChild<QPushButton*>("btnConnect");
+    auto* customBaudRate = bar.findChild<QLineEdit*>("lineEditBaudRate");
+    ASSERT_TRUE(ports);
+    ASSERT_TRUE(baudRates);
+    ASSERT_TRUE(connectButton);
+    ASSERT_TRUE(customBaudRate);
+
+    ports->addItem("Select port");
+    ports->addItem("Test port");
+    EXPECT_FALSE(connectButton->isEnabled());
+    ports->setCurrentIndex(1);
+    EXPECT_FALSE(connectButton->isEnabled());
+    baudRates->setCurrentIndex(1);
+    EXPECT_TRUE(connectButton->isEnabled());
+
+    QSignalSpy clicked(&bar, &ConnectionBar::connectClicked);
+    connectButton->click();
+    EXPECT_EQ(1, clicked.count());
+
+    ports->setCurrentIndex(0);
+    EXPECT_FALSE(connectButton->isEnabled());
+    baudRates->setCurrentIndex(baudRates->findText("custom"));
+    EXPECT_FALSE(customBaudRate->isHidden());
+    ports->setCurrentIndex(1);
+    EXPECT_TRUE(connectButton->isEnabled());
+    baudRates->setCurrentIndex(0);
+    EXPECT_FALSE(connectButton->isEnabled());
+    EXPECT_TRUE(customBaudRate->isHidden());
+
+    baudRates->setCurrentIndex(1);
+    ports->clear();
+    EXPECT_FALSE(connectButton->isEnabled());
+    ports->addItem("Select port");
+    ports->addItem("Test port");
+    ports->setCurrentIndex(1);
+    baudRates->clear();
+    EXPECT_FALSE(connectButton->isEnabled());
+}

@@ -33,7 +33,7 @@
 #include <QListWidgetItem>
 #include <QMetaProperty>
 #include <QDateTime>
-#include <QDesktopWidget>
+#include <QScreen>
 #include <QStringListModel>
 #include <QItemDelegate>
 #include <QPainter>
@@ -160,8 +160,11 @@ void ConsoleTab::toggleFullScreen()
         mainWindow_->hide();
         QWidget::setParent(nullptr);
 
-        int screenNumber = QApplication::desktop()->screenNumber(mainWindow_);
-        QWidget::setGeometry(QApplication::desktop()->screenGeometry(screenNumber));
+        QScreen* screen = QGuiApplication::screenAt(mainWindow_->frameGeometry().center());
+        if (!screen)
+            screen = QGuiApplication::primaryScreen();
+        if (screen)
+            QWidget::setGeometry(screen->geometry());
 
         QWidget::showFullScreen();
         ui_->actionFullscreen->setChecked(true);

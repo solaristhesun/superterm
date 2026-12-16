@@ -31,7 +31,7 @@ QDataStream& operator<<(QDataStream& ds, const SerializableObject& obj)
 {
     for (int i=0; i<obj.metaObject()->propertyCount(); ++i)
     {
-        if (obj.metaObject()->property(i).isStored(&obj))
+        if (obj.metaObject()->property(i).isStored())
         {
             QVariant var = obj.metaObject()->property(i).read(&obj);
             ds << var;
@@ -46,7 +46,7 @@ QDataStream& operator>>(QDataStream& ds, SerializableObject& obj)
 
     for (int i=0; i<obj.metaObject()->propertyCount(); ++i)
     {
-        if (obj.metaObject()->property(i).isStored(&obj))
+        if (obj.metaObject()->property(i).isStored())
         {
             ds >> var;
             obj.metaObject()->property(i).write(&obj, var);

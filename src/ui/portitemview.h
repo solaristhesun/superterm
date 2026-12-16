@@ -36,7 +36,6 @@ public:
 
     void setPortName(const QString& portName);
     void setDescription(const QString& description);
-    void setBusyFlag(const bool bBusy);
 
 private:
     Ui::PortItemView* ui_;

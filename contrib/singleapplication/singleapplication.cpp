@@ -23,6 +23,7 @@
 #include <cstdlib>
 
 #include <QtCore/QMutex>
+#include <QtCore/QRegularExpression>
 #include <QtCore/QSemaphore>
 #include <QtCore/QSharedMemory>
 #include <QtNetwork/QLocalSocket>
@@ -210,7 +211,7 @@ SingleApplication::SingleApplication( int &argc, char *argv[], uint8_t secondary
     }
 
     QString serverName = app_t::organizationName() + app_t::applicationName();
-    serverName.replace( QRegExp("[^\\w\\-. ]"), "" );
+    serverName.replace( QRegularExpression("[^\\w\\-. ]"), "" );
 
     // Guarantee thread safe behaviour with a shared memory block. Also by
     // attaching to it and deleting it we make sure that the memory i deleted

@@ -1,6 +1,6 @@
-QT       += core gui serialport network
+!equals(QT_MAJOR_VERSION, 6): error(superterm requires Qt 6)
 
-greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
+QT       += core gui widgets serialport network
 
 TARGET = superterm
 TEMPLATE = app
@@ -117,7 +117,7 @@ win32:INCLUDEPATH += C:\\DUMP\\projects\\superterm
 win32:RC_FILE += superterm.rc
 win32:CONFIG += embed_manifest_exe
 
-CONFIG += c++11 static lrelease embed_translations
+CONFIG += c++17 static lrelease embed_translations
 
 INCLUDEPATH += \
     src \
@@ -129,7 +129,7 @@ isEmpty(REVISION){
     REVISION = 0
 }
 
-SUPERTERM_VERSION=2020.10a
+SUPERTERM_VERSION=2026.12a
 
 DEFINES += REVISION=$${REVISION}
 DEFINES += SUPERTERM_VERSION=$${SUPERTERM_VERSION}

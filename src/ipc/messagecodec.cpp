@@ -20,6 +20,7 @@
 #include <QByteArray>
 #include <QString>
 #include <QDataStream>
+#include <QIODevice>
 
 #include "ipc/messagecodec.h"
 

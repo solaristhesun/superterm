@@ -20,6 +20,7 @@
 #include <QLocalSocket>
 #include <QTimer>
 #include <QSerialPort>
+#include <QTextStream>
 
 #include "ipc/message.h"
 #include "ipc/messagecodec.h"
@@ -74,7 +75,8 @@ PortApplication::PortApplication(int& argc, char** argv)
     : QCoreApplication(argc, argv)
     , socket_(new QLocalSocket(this))
     , port_(nullptr)
-    , observer_(new PortObserver())
+    , observer_(new PortObserver(this))
+    , monitoring_(false)
     , bHasSendReconSignal_(false)
 {
     // currently empty
@@ -113,6 +115,10 @@ int PortApplication::exec()
     }
 
     connect(port_, &QSerialPort::readyRead, this, &PortApplication::onSerialDataAvailable);
+    connect(port_, &QSerialPort::errorOccurred, this, [this](QSerialPort::SerialPortError error) {
+        if (error == QSerialPort::ResourceError && !bHasSendReconSignal_)
+            onPortDisconnected();
+    }, Qt::QueuedConnection);
 
     socket_->abort();
     socket_->connectToServer("serial:" + portName.replace("/", "_"));
@@ -143,6 +149,7 @@ void PortApplication::onSocketData()
         {
             if (message.getSignal() == Message::CancelConSig)
             {
+                monitoring_ = false;
                 observer_->setActive(false);
             }
         }
@@ -152,6 +159,7 @@ void PortApplication::onSocketData()
 void PortApplication::onSocketDisconnected()
 {
     QTextStream(stdout) << "disconnected" << Qt::endl;
+    monitoring_ = false;
     observer_->setActive(false);
     QCoreApplication::quit();
 }
@@ -160,6 +168,7 @@ void PortApplication::onSocketConnected()
 {
     QTextStream(stdout) << "connected" << Qt::endl;
     observer_->setPort(port_);
+    monitoring_ = true;
     observer_->setActive(true);
 }
 
@@ -171,6 +180,9 @@ void PortApplication::onSocketError(QLocalSocket::LocalSocketError error)
 
 void PortApplication::onPortDisconnected()
 {
+    if (!monitoring_)
+        return;
+
     QString                  portName = port_->portName();
     quint32                  baudRate = port_->baudRate();
     QSerialPort::DataBits    dataBits = port_->dataBits();
@@ -178,13 +190,14 @@ void PortApplication::onPortDisconnected()
     QSerialPort::StopBits    stopBits = port_->stopBits();
     QSerialPort::FlowControl flowControl = port_->flowControl();
 
-    port_->close();
-
     if (!bHasSendReconSignal_)
     {
-        socket_->write(MessageCodec::encodeSignal(Message::IsConSig));
         bHasSendReconSignal_ = true;
+        observer_->setReconnecting(true);
+        socket_->write(MessageCodec::encodeSignal(Message::IsConSig));
     }
+
+    port_->close();
 
     if (port_->open(QIODevice::ReadWrite))
     {
@@ -197,6 +210,7 @@ void PortApplication::onPortDisconnected()
 
         socket_->write(MessageCodec::encodeSignal(Message::DoneConSig));
         bHasSendReconSignal_ = false;
+        observer_->setReconnecting(false);
     }
 }
 

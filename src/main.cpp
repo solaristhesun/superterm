@@ -73,7 +73,7 @@ int main(int argc, char* argv[])
         DefaultSettings::writeDefaults();
 
         QTranslator qtTranslator;
-        qtTranslator.load("qt_" + QLocale::system().name(), QLibraryInfo::location(QLibraryInfo::TranslationsPath));
+        qtTranslator.load("qt_" + QLocale::system().name(), QLibraryInfo::path(QLibraryInfo::TranslationsPath));
         a.installTranslator(&qtTranslator);
 
         QTranslator appTranslator;
@@ -88,7 +88,7 @@ int main(int argc, char* argv[])
         PortEnumerator portEnumerator;
         ConsoleTabFactory::setPortEnumerator(&portEnumerator);
 
-        qRegisterMetaTypeStreamOperators<Highlighting>("Highlighting");
+        qRegisterMetaType<Highlighting>("Highlighting");
 
         // create main window on heap!
         MainWindow* w = new MainWindow;

@@ -33,6 +33,9 @@ ConnectionBar::ConnectionBar(QWidget* parent)
 
     fillComboBoxes();
 
+    connect(ui_->comboPorts, &QComboBox::currentIndexChanged, this, &ConnectionBar::onComboChanged);
+    connect(ui_->comboBaudRates, &QComboBox::currentIndexChanged, this, &ConnectionBar::onComboChanged);
+
     ui_->lineEditBaudRate->setText("9600");
     ui_->lineEditBaudRate->hide();
     ui_->comboDataBits->hide();
@@ -44,7 +47,7 @@ ConnectionBar::ConnectionBar(QWidget* parent)
 
     connect(ui_->btnConnect, &QPushButton::clicked, this, &ConnectionBar::connectClicked);
     connect(ui_->btnSave, &QPushButton::clicked, this, &ConnectionBar::saveClicked);
-    connect(ui_->comboConfigurations, static_cast<void (QComboBox::*)(const QString&)>(&QComboBox::activated), this, &ConnectionBar::configurationChanged);
+    connect(ui_->comboConfigurations, &QComboBox::textActivated, this, &ConnectionBar::configurationChanged);
 }
 
 ConnectionBar::~ConnectionBar()
@@ -203,35 +206,35 @@ void ConnectionBar::fillComboBoxes()
     // fill data bits
     combo = ui_->comboDataBits;
     combo->clear();
-    combo->addItem("5", qVariantFromValue(QSerialPort::Data5));
-    combo->addItem("6", qVariantFromValue(QSerialPort::Data6));
-    combo->addItem("7", qVariantFromValue(QSerialPort::Data7));
-    combo->addItem("8", qVariantFromValue(QSerialPort::Data8));
+    combo->addItem("5", QVariant::fromValue(QSerialPort::Data5));
+    combo->addItem("6", QVariant::fromValue(QSerialPort::Data6));
+    combo->addItem("7", QVariant::fromValue(QSerialPort::Data7));
+    combo->addItem("8", QVariant::fromValue(QSerialPort::Data8));
     combo->setCurrentIndex(3);
 
     // fill parity
     combo = ui_->comboParity;
     combo->clear();
-    combo->addItem(tr("None"), qVariantFromValue(QSerialPort::NoParity));
-    combo->addItem(tr("Even"), qVariantFromValue(QSerialPort::EvenParity));
-    combo->addItem(tr("Odd"), qVariantFromValue(QSerialPort::OddParity));
-    combo->addItem(tr("Space"), qVariantFromValue(QSerialPort::SpaceParity));
-    combo->addItem(tr("Mark"), qVariantFromValue(QSerialPort::MarkParity));
+    combo->addItem(tr("None"), QVariant::fromValue(QSerialPort::NoParity));
+    combo->addItem(tr("Even"), QVariant::fromValue(QSerialPort::EvenParity));
+    combo->addItem(tr("Odd"), QVariant::fromValue(QSerialPort::OddParity));
+    combo->addItem(tr("Space"), QVariant::fromValue(QSerialPort::SpaceParity));
+    combo->addItem(tr("Mark"), QVariant::fromValue(QSerialPort::MarkParity));
 
     // fill stop bits
     combo = ui_->comboStopBits;
     combo->clear();
-    combo->addItem("1", qVariantFromValue(QSerialPort::OneStop));
-    combo->addItem("1.5", qVariantFromValue(QSerialPort::OneAndHalfStop));
-    combo->addItem("2", qVariantFromValue(QSerialPort::TwoStop));
+    combo->addItem("1", QVariant::fromValue(QSerialPort::OneStop));
+    combo->addItem("1.5", QVariant::fromValue(QSerialPort::OneAndHalfStop));
+    combo->addItem("2", QVariant::fromValue(QSerialPort::TwoStop));
     combo->setCurrentIndex(0);
 
     // fill flow control
     combo = ui_->comboFlowControl;
     combo->clear();
-    combo->addItem(tr("None"), qVariantFromValue(QSerialPort::NoFlowControl));
-    combo->addItem(tr("Xon/Xoff"), qVariantFromValue(QSerialPort::SoftwareControl));
-    combo->addItem(tr("Hardware"), qVariantFromValue(QSerialPort::HardwareControl));
+    combo->addItem(tr("None"), QVariant::fromValue(QSerialPort::NoFlowControl));
+    combo->addItem(tr("Xon/Xoff"), QVariant::fromValue(QSerialPort::SoftwareControl));
+    combo->addItem(tr("Hardware"), QVariant::fromValue(QSerialPort::HardwareControl));
     combo->setCurrentIndex(0);
 }
 
@@ -259,7 +262,7 @@ void ConnectionBar::onComboChanged()
 {
     qDebug() << "[slot] onComboChanged";
 
-    if (ui_->comboPorts->currentIndex() != 0 && ui_->comboBaudRates->currentIndex() != 0)
+    if (ui_->comboPorts->currentIndex() > 0 && ui_->comboBaudRates->currentIndex() > 0)
     {
         ui_->btnConnect->setEnabled(true);
         ui_->btnSave->setEnabled(true);

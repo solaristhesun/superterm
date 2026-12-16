@@ -18,46 +18,68 @@
 
 #include <QSerialPort>
 #include <QSerialPortInfo>
+#include <QMutexLocker>
 
 #include "portobserver.h"
 
-PortObserver::PortObserver()
-    : bActive_(false)
-    , port_(nullptr)
+PortObserver::PortObserver(QObject* parent)
+    : QThread(parent)
+    , bActive_(false)
+    , reconnecting_(false)
 {
     QThread::start();
 }
 
 PortObserver::~PortObserver()
 {
-    QThread::exit(0);
+    requestInterruption();
+    wait();
 }
 
 void PortObserver::setActive(bool bActive)
 {
+    QMutexLocker locker(&mutex_);
     bActive_ = bActive;
 }
 
 void PortObserver::setPort(QSerialPort* port)
 {
-    port_ = port;
+    QMutexLocker locker(&mutex_);
+    portName_ = port->portName();
+}
+
+void PortObserver::setReconnecting(bool reconnecting)
+{
+    QMutexLocker locker(&mutex_);
+    reconnecting_ = reconnecting;
 }
 
 void PortObserver::run()
 {
-    while (true)
+    while (!isInterruptionRequested())
     {
-        if (bActive_)
+        bool active;
+        bool reconnecting;
+        QString portName;
         {
-            if (port_)
+            QMutexLocker locker(&mutex_);
+            active = bActive_;
+            reconnecting = reconnecting_;
+            portName = portName_;
+        }
+        if (active && !portName.isEmpty())
+        {
+            bool present = false;
+            for (const QSerialPortInfo& info : QSerialPortInfo::availablePorts())
             {
-                QSerialPortInfo info(*port_);
-
-                if (!info.isBusy())
+                if (info.portName() == portName)
                 {
-                    emit disconnected();
+                    present = true;
+                    break;
                 }
             }
+            if (reconnecting || !present)
+                emit disconnected();
         }
 
         QThread::sleep(1); // seconds
