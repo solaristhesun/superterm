@@ -5,6 +5,8 @@
         <file alias="application_add_16x16.png">img/application_add_16x16.png</file>
         <file alias="close-menu_16x16.png">img/close-menu_16x16.png</file>
         <file alias="arrow_down.png">img/arrow_down.png</file>
+        <file alias="arrow_up.png">img/arrow_up.png</file>
+        <file alias="scrollbar_arrow_down.png">img/scrollbar_arrow_down.png</file>
     </qresource>
     <qresource prefix="/styles">
         <file>superterm.qss</file>

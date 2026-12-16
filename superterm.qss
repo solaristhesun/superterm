@@ -37,6 +37,73 @@ QWidget#consoleTab QComboBox
 /*    margin: 1px 0px 1px 0px;*/
 }
 
+QScrollBar:vertical
+{
+    background: #f6f6f6;
+    width: 22px;
+    margin: 22px 0;
+}
+
+QScrollBar::handle:vertical
+{
+    background: qlineargradient(x1: 0, y1: 0, x2: 1, y2: 0,
+                                stop: 0 #e1e1e1, stop: 1 #d3d3d3);
+
+    min-height: 28px;
+}
+
+QScrollBar::handle:vertical:hover
+{
+    background: #cacaca;
+}
+
+QScrollBar::handle:vertical:pressed
+{
+    background: #b6b6b6;
+}
+
+QScrollBar::sub-line:vertical, QScrollBar::add-line:vertical
+{
+    background: white;
+    border: 0px solid #adadad;
+    height: 22px;
+    subcontrol-origin: margin;
+}
+
+QScrollBar::sub-line:vertical
+{
+    subcontrol-position: top;
+}
+
+QScrollBar::add-line:vertical
+{
+    subcontrol-position: bottom;
+}
+
+QScrollBar::sub-line:vertical:hover, QScrollBar::add-line:vertical:hover
+{
+    background: #f6f6f6;
+}
+
+QScrollBar::up-arrow:vertical
+{
+    image: url(:/icons/arrow_up.png);
+    width: 12px;
+    height: 12px;
+}
+
+QScrollBar::down-arrow:vertical
+{
+    image: url(:/icons/scrollbar_arrow_down.png);
+    width: 12px;
+    height: 12px;
+}
+
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical
+{
+    background: none;
+}
+
 QComboBox::drop-down {
     subcontrol-origin: padding;
     subcontrol-position: top right;
