@@ -42,6 +42,7 @@ ConsoleView::ConsoleView(QWidget *parent)
     itemDelegate_->updateFontMetrics();
 
     QListView::setItemDelegate(itemDelegate_);
+    QListView::setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
 }
 
 ConsoleView::~ConsoleView()
@@ -126,6 +127,7 @@ void ConsoleView::setFont(const QFont& font)
 {
     QListView::setFont(font);
     itemDelegate_->updateFontMetrics();
+    QListView::doItemsLayout();
 }
 
 void ConsoleView::onRowsInserted(QModelIndex,int,int)
@@ -143,6 +145,7 @@ void ConsoleView::onRowsInserted(QModelIndex,int,int)
 
 void ConsoleView::onDataChanged(QModelIndex, QModelIndex, QVector<int>)
 {
+    scheduleDelayedItemsLayout();
     if (bAutoScrollToBottom_)
     {
         //QListView::scrollToBottom();
@@ -164,6 +167,8 @@ void ConsoleView::setTimestampsEnabled(const bool bTimestampsEnabled)
 {
     bTimestampsEnabled_ = bTimestampsEnabled;
     itemDelegate_->updateFontMetrics();
+    QListView::doItemsLayout();
+    viewport()->update();
 }
 
 bool ConsoleView::timestampsEnabled() const

@@ -30,7 +30,8 @@ SOURCES += \
     main.cpp \
     statusbarframetests.cpp \
     highlightingsmodeltests.cpp \
-    consolelinebuffertests.cpp
+    consolelinebuffertests.cpp \
+    consoleviewtests.cpp
 
 SOURCES += \
     ../src/session/session.cpp \

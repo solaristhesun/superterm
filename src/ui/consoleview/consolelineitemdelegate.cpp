@@ -17,8 +17,8 @@
  */
 
 #include <QPainter>
-#include <QScrollBar>
-#include <QDebug>
+#include <QTextLayout>
+#include <QTextOption>
 
 #include "consolelineitemdelegate.h"
 #include "models/consoleline.h"
@@ -31,16 +31,16 @@ ConsoleLineItemDelegate::ConsoleLineItemDelegate(ConsoleView *consoleView)
     , timestampWidth_(0)
     , cursorWidth_(0)
     , fontHeight_(0)
-    , fontDescent_(0)
-    , charsPerLine_(0)
 {
     // currently empty
 }
 
 QSize ConsoleLineItemDelegate::sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
-    const int numChars = index.data(Qt::SizeHintRole).toInt();
-    const int numLines = (charsPerLine_ > 0) ? (numChars / charsPerLine_) + 1 : 1;
+    const ConsoleLine line = index.data().value<ConsoleLine>();
+    QTextLayout layout(line.text(), consoleView_->font());
+    layoutText(layout);
+    const int numLines = qMax(1, layout.lineCount());
 
     const QSize size(option.rect.width(), (fontHeight_+2) * numLines);
 
@@ -58,7 +58,6 @@ void ConsoleLineItemDelegate::paint(QPainter *painter, const QStyleOptionViewIte
 
     QRect textRect = option.rect.adjusted(0,+1,0,-1);
 
-    QFontMetrics metrics(consoleView_->font());
     painter->setFont(consoleView_->font());
 
     // paint background of line
@@ -80,34 +79,21 @@ void ConsoleLineItemDelegate::paint(QPainter *painter, const QStyleOptionViewIte
         xTextStart += timestampWidth() + 6;
     }
 
-    painter->setPen(QColor(Qt::white).darker(150));
-
-    textRect.setLeft(xTextStart);
-
     // draw text
     painter->setPen(consoleView_->textColor());
 
-    const int numChars = text.length();
-    const int numLines = (charsPerLine_ > 0) ? (numChars / charsPerLine_) + 1 : 1;
-
-    int lastLineWidth = 0;
-    for (int i = 0; i < numLines; i++)
-    {
-        const QString lineText = text.mid(i*charsPerLine_, charsPerLine_);
-
-        painter->drawText(textRect.x(), option.rect.y()+(fontHeight_+1)+(i)*(fontHeight_+2)-fontDescent_, lineText);
-
-        if (i+1 == numLines)
-        {
-            lastLineWidth = metrics.horizontalAdvance(lineText);
-        }
-    }
+    QTextLayout layout(text, consoleView_->font());
+    layoutText(layout);
+    layout.draw(painter, QPointF(xTextStart, option.rect.y() + 1));
 
     // draw cursor
     if (index.row() == index.model()->rowCount()-1)
     {
         painter->setBrush(QBrush(Qt::white, Qt::SolidPattern));
-        painter->drawRect(xTextStart + lastLineWidth, option.rect.y() + (numLines-1)*(fontHeight_+2), cursorWidth_, fontHeight_);
+        const int lastLine = qMax(0, layout.lineCount() - 1);
+        const qreal cursorX = layout.lineCount() ? layout.lineAt(lastLine).cursorToX(text.size()) : 0;
+        painter->drawRect(QRectF(xTextStart + cursorX, option.rect.y() + lastLine * (fontHeight_ + 2),
+                                 cursorWidth_, fontHeight_));
     }
 }
 
@@ -116,16 +102,24 @@ int ConsoleLineItemDelegate::timestampWidth() const
     return timestampWidth_;
 }
 
-int ConsoleLineItemDelegate::charsPerLine(const int width) const
+void ConsoleLineItemDelegate::layoutText(QTextLayout& layout) const
 {
-    int pixelsAvailable = width;
-
-    if (consoleView_->timestampsEnabled())
+    const int textStart = consoleView_->timestampsEnabled() ? timestampWidth() + 6 : 0;
+    const int width = qMax(1, consoleView_->viewport()->width() - textStart - cursorWidth_ - 1);
+    QTextOption option;
+    option.setWrapMode(QTextOption::WrapAnywhere);
+    layout.setTextOption(option);
+    layout.beginLayout();
+    int lineNumber = 0;
+    while (true)
     {
-        pixelsAvailable -= timestampWidth() + 6;
+        QTextLine line = layout.createLine();
+        if (!line.isValid())
+            break;
+        line.setLineWidth(width);
+        line.setPosition(QPointF(0, lineNumber++ * (fontHeight_ + 2)));
     }
-
-    return pixelsAvailable / cursorWidth_;
+    layout.endLayout();
 }
 
 void ConsoleLineItemDelegate::updateFontMetrics()
@@ -134,8 +128,6 @@ void ConsoleLineItemDelegate::updateFontMetrics()
     timestampWidth_ = metrics.horizontalAdvance(timestampFormat_);
     cursorWidth_ = metrics.averageCharWidth();
     fontHeight_ = metrics.height();
-    fontDescent_ = metrics.descent();
-    charsPerLine_ = charsPerLine(consoleView_->width() - consoleView_->verticalScrollBar()->width());
 }
 
 // EOF <stefan@scheler.com>

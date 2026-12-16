@@ -22,6 +22,7 @@
 #include <QItemDelegate>
 
 class ConsoleView;
+class QTextLayout;
 
 class ConsoleLineItemDelegate : public QItemDelegate
 {
@@ -36,7 +37,7 @@ public:
     void updateFontMetrics();
 
 private:
-    int charsPerLine(const int width) const;
+    void layoutText(QTextLayout& layout) const;
 
 private:
     ConsoleView* consoleView_;
@@ -44,8 +45,6 @@ private:
     int          timestampWidth_;
     int          cursorWidth_;
     int          fontHeight_;
-    int          fontDescent_;
-    int          charsPerLine_;
 };
 
 #endif // CONSOLELINEITEMDELEGATE_H

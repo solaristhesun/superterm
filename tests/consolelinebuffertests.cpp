@@ -1,5 +1,10 @@
+#include <QApplication>
 #include <QElapsedTimer>
 #include <QDebug>
+#include <QSignalSpy>
+#include <QScrollBar>
+#include <QStyleOptionViewItem>
+#include <QTest>
 
 #include "gmock/gmock.h"
 #include "models/consolelinebuffer.h"
@@ -53,4 +58,55 @@ TEST(ConsoleLineBufferTests, append_partialLine)
 {
     HighlightingsModel model;
     ConsoleLineBuffer lineBuffer(&model);
+}
+
+TEST(ConsoleLineBufferTests, updatingLastLineRelayoutsConsole)
+{
+    HighlightingsModel model;
+    ConsoleLineBuffer lineBuffer(&model);
+    ConsoleView view;
+    view.setFont(QFont("Consolas", 11));
+    view.setModel(&lineBuffer);
+    view.setAutoScrollToBottom(false);
+    view.resize(500, 300);
+    view.show();
+    QApplication::processEvents();
+    const int initialHeight = view.visualRect(lineBuffer.index(0)).height();
+    QSignalSpy changed(&lineBuffer, &QAbstractItemModel::dataChanged);
+
+    lineBuffer.append(QByteArray(300, 'W'));
+    QApplication::processEvents();
+    ASSERT_EQ(1, changed.size());
+    EXPECT_EQ(0, changed.at(0).at(0).value<QModelIndex>().row());
+    EXPECT_GT(view.visualRect(lineBuffer.index(0)).height(), initialHeight);
+
+    changed.clear();
+    lineBuffer.append(QByteArray(1800, 'W'));
+    QTest::qWait(30);
+    ASSERT_EQ(1, changed.size());
+    EXPECT_EQ(0, changed.at(0).at(0).value<QModelIndex>().row());
+    EXPECT_GT(view.visualRect(lineBuffer.index(0)).height(), 2 * initialHeight);
+    ASSERT_TRUE(view.verticalScrollBar()->isVisible());
+    QStyleOptionViewItem option;
+    option.rect = view.viewport()->rect();
+    EXPECT_EQ(view.itemDelegate()->sizeHint(option, lineBuffer.index(0)).height(),
+              view.visualRect(lineBuffer.index(0)).height());
+    view.setAutoScrollToBottom(true);
+    EXPECT_LE(view.visualRect(lineBuffer.index(0)).bottom(), view.viewport()->rect().bottom());
+    view.setAutoScrollToBottom(false);
+
+    changed.clear();
+    lineBuffer.append(QByteArray(2100, '\b'));
+    QTest::qWait(30);
+    ASSERT_EQ(1, changed.size());
+    EXPECT_EQ(0, changed.at(0).at(0).value<QModelIndex>().row());
+    EXPECT_FALSE(view.verticalScrollBar()->isVisible());
+    EXPECT_EQ(initialHeight, view.visualRect(lineBuffer.index(0)).height());
+
+    changed.clear();
+    lineBuffer.append(QByteArray(300, 'W') + '\n');
+    QApplication::processEvents();
+    ASSERT_EQ(1, changed.size());
+    EXPECT_EQ(0, changed.at(0).at(0).value<QModelIndex>().row());
+    EXPECT_GT(view.visualRect(lineBuffer.index(0)).height(), initialHeight);
 }

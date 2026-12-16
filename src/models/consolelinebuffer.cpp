@@ -73,8 +73,6 @@ void ConsoleLineBuffer::append(QString data)
 
 void ConsoleLineBuffer::append(QByteArray data)
 {
-    bool bLineCompleted = false;
-
     int currentLines = list_.count();
     int numLines = data.count('\n');
 
@@ -90,7 +88,6 @@ void ConsoleLineBuffer::append(QByteArray data)
 
         if (c == '\n')
         {
-            bLineCompleted = true;
             refreshSingleHighlighting(list_.last());
             writeLineToLogFile(list_.last());
             list_.append(ConsoleLine());
@@ -102,9 +99,9 @@ void ConsoleLineBuffer::append(QByteArray data)
         endInsertRows();
     }
 
-    if (!bLineCompleted)
+    if (!data.isEmpty())
     {
-        QModelIndex index = createIndex(list_.count(), 0);
+        QModelIndex index = createIndex(currentLines - 1, 0);
         emit dataChanged(index, index);
     }
 }
