@@ -22,10 +22,36 @@
 #include <QPushButton>
 #include <QRect>
 #include <QApplication>
+#include <QAbstractButton>
+#include <QProxyStyle>
+#include <QStyle>
+#include <QStyleOption>
 
 #include "ui/mainwindow.h"
 #include "ui/consoletab.h"
 #include "ui/consoletabbar.h"
+
+namespace
+{
+constexpr int CloseButtonTopSpacing = 6;
+
+class SpacedTabCloseStyle : public QProxyStyle
+{
+public:
+    void drawPrimitive(PrimitiveElement element, const QStyleOption* option,
+                       QPainter* painter, const QWidget* widget) const override
+    {
+        if (element == PE_IndicatorTabClose)
+        {
+            QStyleOption inset(*option);
+            inset.rect.adjust(0, CloseButtonTopSpacing, 0, 0);
+            QProxyStyle::drawPrimitive(element, &inset, painter, widget);
+            return;
+        }
+        QProxyStyle::drawPrimitive(element, option, painter, widget);
+    }
+};
+}
 
 ConsoleTabBar::ConsoleTabBar(QWidget* parent)
     : QTabBar(parent)
@@ -54,8 +80,20 @@ ConsoleTabBar::~ConsoleTabBar()
     delete addTabButton_;
 }
 
-void ConsoleTabBar::tabInserted(int)
+void ConsoleTabBar::tabInserted(int index)
 {
+    const auto side = static_cast<QTabBar::ButtonPosition>(
+        style()->styleHint(QStyle::SH_TabBar_CloseButtonPosition, nullptr, this));
+    auto* closeButton = qobject_cast<QAbstractButton*>(tabButton(index, side));
+    if (closeButton)
+    {
+        const int nativeHeight = closeButton->sizeHint().height();
+        auto* closeStyle = new SpacedTabCloseStyle;
+        closeStyle->setParent(closeButton);
+        closeButton->setStyle(closeStyle);
+        closeButton->setMinimumHeight(nativeHeight + CloseButtonTopSpacing);
+    }
+
     moveButton();
 }
 

@@ -107,3 +107,5 @@ FORMS += \
     ../src/ui/portitemview.ui \
     ../src/ui/highlightingsframe.ui \
     ../src/ui/consoleview/consoleview.ui \
+
+RESOURCES += ../superterm.qrc
