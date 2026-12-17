@@ -262,7 +262,7 @@ void ConnectionBar::onComboChanged()
 {
     qDebug() << "[slot] onComboChanged";
 
-    if (ui_->comboPorts->currentIndex() > 0 && ui_->comboBaudRates->currentIndex() > 0)
+    if (ui_->comboPorts->currentIndex() >= 0 && ui_->comboBaudRates->currentIndex() > 0)
     {
         ui_->btnConnect->setEnabled(true);
         ui_->btnSave->setEnabled(true);

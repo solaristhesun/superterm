@@ -28,6 +28,7 @@ PortsComboBox::PortsComboBox(QWidget* parent)
     , portToBeSet_("")
 {
     QComboBox::setItemDelegate(new PortItemDelegate());
+    QComboBox::setPlaceholderText(tr("Select port"));
 }
 
 void PortsComboBox::showPopup()
@@ -77,7 +78,6 @@ void PortsComboBox::refresh()
     QString currentText = QComboBox::currentText();
 
     QComboBox::clear();
-    QComboBox::addItem(tr("Select port"));
 
     for (SerialPortInfo portInfo : portEnumerator_->getAvailablePorts())
     {
@@ -91,7 +91,7 @@ void PortsComboBox::refresh()
 
 void PortsComboBox::updatePortAvailability()
 {
-    for (int idx = 1; idx < count(); ++idx)
+    for (int idx = 0; idx < count(); ++idx)
     {
         const SerialPortInfo info = qvariant_cast<SerialPortInfo>(itemData(idx));
         const bool busy = PortEndpoint::isPortInUse(info.portName());

@@ -50,12 +50,6 @@ void PortItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
         pal.setColor(QPalette::Window, QColor("white"));
     }
 
-    if (index.row() == 0)
-    {
-        QItemDelegate::paint(painter, option, index);
-        return;
-    }
-
     view_->setPortName(info.shortName());
     view_->setDescription("[" + info.description() + "]");
     view_->setBusyFlag(index.data(Qt::UserRole + 1).toBool());

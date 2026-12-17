@@ -21,10 +21,13 @@ TEST(ConnectionBarTests, enablesConnectWhenPortAndBaudRateAreSelected)
     ASSERT_TRUE(connectButton);
     ASSERT_TRUE(customBaudRate);
 
-    ports->addItem("Select port");
+    EXPECT_EQ(QString("Select port"), ports->placeholderText());
+    EXPECT_EQ(0, ports->count());
+
     ports->addItem("Test port");
+    ports->setCurrentIndex(-1);
     EXPECT_FALSE(connectButton->isEnabled());
-    ports->setCurrentIndex(1);
+    ports->setCurrentIndex(0);
     EXPECT_FALSE(connectButton->isEnabled());
     baudRates->setCurrentIndex(1);
     EXPECT_TRUE(connectButton->isEnabled());
@@ -33,11 +36,11 @@ TEST(ConnectionBarTests, enablesConnectWhenPortAndBaudRateAreSelected)
     connectButton->click();
     EXPECT_EQ(1, clicked.count());
 
-    ports->setCurrentIndex(0);
+    ports->setCurrentIndex(-1);
     EXPECT_FALSE(connectButton->isEnabled());
     baudRates->setCurrentIndex(baudRates->findText("custom"));
     EXPECT_FALSE(customBaudRate->isHidden());
-    ports->setCurrentIndex(1);
+    ports->setCurrentIndex(0);
     EXPECT_TRUE(connectButton->isEnabled());
     baudRates->setCurrentIndex(0);
     EXPECT_FALSE(connectButton->isEnabled());
@@ -46,9 +49,8 @@ TEST(ConnectionBarTests, enablesConnectWhenPortAndBaudRateAreSelected)
     baudRates->setCurrentIndex(1);
     ports->clear();
     EXPECT_FALSE(connectButton->isEnabled());
-    ports->addItem("Select port");
     ports->addItem("Test port");
-    ports->setCurrentIndex(1);
+    ports->setCurrentIndex(0);
     baudRates->clear();
     EXPECT_FALSE(connectButton->isEnabled());
 }
