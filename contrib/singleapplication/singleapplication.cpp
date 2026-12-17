@@ -210,7 +210,7 @@ SingleApplication::SingleApplication( int &argc, char *argv[], uint8_t secondary
 #endif
     }
 
-    QString serverName = app_t::organizationName() + app_t::applicationName();
+    QString serverName = app_t::organizationName() + app_t::applicationName() + "-2";
     serverName.replace( QRegularExpression("[^\\w\\-. ]"), "" );
 
     // Guarantee thread safe behaviour with a shared memory block. Also by

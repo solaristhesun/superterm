@@ -19,7 +19,7 @@
   <property name="minimumSize">
    <size>
     <width>0</width>
-    <height>90</height>
+    <height>130</height>
    </size>
   </property>
   <property name="maximumSize">
@@ -31,7 +31,7 @@
   <property name="baseSize">
    <size>
     <width>0</width>
-    <height>90</height>
+    <height>130</height>
    </size>
   </property>
   <property name="windowTitle">
@@ -43,7 +43,7 @@
   <property name="frameShadow">
    <enum>QFrame::Plain</enum>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout" stretch="0,1">
+  <layout class="QVBoxLayout" name="verticalLayout" stretch="0,0,1">
    <property name="spacing">
     <number>0</number>
    </property>
@@ -81,7 +81,7 @@
       </widget>
      </item>
      <item>
-      <widget class="ClickableLabel" name="btnColor">
+      <widget class="ColorSwatchButton" name="btnColor">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
          <horstretch>0</horstretch>
@@ -96,6 +96,9 @@
        </property>
        <property name="text">
         <string notr="true"/>
+       </property>
+       <property name="autoDefault">
+        <bool>false</bool>
        </property>
       </widget>
      </item>
@@ -118,22 +121,6 @@
        </property>
        <property name="default">
         <bool>true</bool>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="btnDelete">
-       <property name="enabled">
-        <bool>false</bool>
-       </property>
-       <property name="sizePolicy">
-        <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
-         <horstretch>0</horstretch>
-         <verstretch>0</verstretch>
-        </sizepolicy>
-       </property>
-       <property name="text">
-        <string>&amp;Delete</string>
        </property>
       </widget>
      </item>
@@ -169,18 +156,111 @@
     </layout>
    </item>
    <item>
-    <widget class="QListView" name="patternView"/>
+    <layout class="QHBoxLayout" name="presetLayout">
+     <property name="spacing">
+      <number>5</number>
+     </property>
+     <property name="bottomMargin">
+      <number>5</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="presetLabel">
+       <property name="text">
+        <string>Preset:</string>
+       </property>
+       <property name="buddy">
+        <cstring>presetCombo</cstring>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="presetCombo">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>150</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="toolTip">
+        <string>Select a saved preset to replace the current highlightings</string>
+       </property>
+       <property name="placeholderText">
+        <string>Load preset...</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnSavePreset">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="toolTip">
+        <string>Save the current highlightings as a named preset</string>
+       </property>
+       <property name="text">
+        <string>&amp;Save as...</string>
+       </property>
+       <property name="autoDefault">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnRemovePreset">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="toolTip">
+        <string>Remove the selected preset</string>
+       </property>
+       <property name="text">
+        <string>&amp;Remove preset</string>
+       </property>
+       <property name="autoDefault">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QListView" name="patternView">
+     <property name="toolTip">
+      <string>Double-click an entry to change its color, click the cross to remove it</string>
+     </property>
+     <property name="editTriggers">
+      <set>QAbstractItemView::NoEditTriggers</set>
+     </property>
+     <property name="selectionMode">
+      <enum>QAbstractItemView::NoSelection</enum>
+     </property>
+    </widget>
    </item>
   </layout>
  </widget>
  <customwidgets>
   <customwidget>
-   <class>ClickableLabel</class>
-   <extends>QLabel</extends>
-   <header>src/ui/widgets/clickablelabel.h</header>
-   <slots>
-    <signal>clicked()</signal>
-   </slots>
+   <class>ColorSwatchButton</class>
+   <extends>QPushButton</extends>
+   <header>src/ui/widgets/colorswatchbutton.h</header>
   </customwidget>
  </customwidgets>
  <resources/>
@@ -193,22 +273,6 @@
    <hints>
     <hint type="sourcelabel">
      <x>308</x>
-     <y>22</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>222</x>
-     <y>50</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
-   <sender>btnDelete</sender>
-   <signal>clicked()</signal>
-   <receiver>HighlightingsFrame</receiver>
-   <slot>deleteHighlighting()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>398</x>
      <y>22</y>
     </hint>
     <hint type="destinationlabel">
@@ -282,22 +346,6 @@
    </hints>
   </connection>
   <connection>
-   <sender>patternView</sender>
-   <signal>pressed(QModelIndex)</signal>
-   <receiver>HighlightingsFrame</receiver>
-   <slot>onSelectionChanged()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>8388596</x>
-     <y>73</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>8388596</x>
-     <y>44</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
    <sender>btnColor</sender>
    <signal>clicked()</signal>
    <receiver>HighlightingsFrame</receiver>
@@ -316,9 +364,7 @@
  </connections>
  <slots>
   <slot>addHighlighting()</slot>
-  <slot>deleteHighlighting()</slot>
   <slot>onTextEdited(QString)</slot>
-  <slot>onSelectionChanged()</slot>
   <slot>changeColor()</slot>
   <slot>deleteAll()</slot>
  </slots>

@@ -20,6 +20,7 @@ SOURCES += \
     src/ui/statusbarframe.cpp \
     src/ui/portscombobox.cpp \
     src/ui/highlightingsframe.cpp \
+    src/ui/highlightingitemdelegate.cpp \
     src/ui/consoletabfactory.cpp \
     src/ui/logfilepanel.cpp \
     src/misc/globals.cpp \
@@ -43,11 +44,13 @@ SOURCES += \
     src/misc/updatechecker.cpp \
     src/ui/notificationbar.cpp \
     src/ui/widgets/clickablelabel.cpp \
+    src/ui/widgets/colorswatchbutton.cpp \
     src/models/consolelinebuffer.cpp \
     src/ui/consoleview/consoleview.cpp \
     src/models/consoleline.cpp \
     src/ui/consoleview/consolelineitemdelegate.cpp \
     src/models/highlightingsmodel.cpp \
+    src/models/highlightingpresets.cpp \
     src/ui/consoletabmenu.cpp
 
 HEADERS += \
@@ -58,6 +61,7 @@ HEADERS += \
     src/ui/statusbarframe.h \
     src/ui/portscombobox.h \
     src/ui/highlightingsframe.h \
+    src/ui/highlightingitemdelegate.h \
     src/ui/consoletabfactory.h \
     src/ui/logfilepanel.h \
     src/misc/globals.h \
@@ -81,12 +85,14 @@ HEADERS += \
     src/misc/updatechecker.h \
     src/ui/notificationbar.h \
     src/ui/widgets/clickablelabel.h \
+    src/ui/widgets/colorswatchbutton.h \
     src/models/consolelinebuffer.h \
     src/ui/consoleview/consoleview.h \
     src/models/consoleline.h \
     src/ui/consoleview/consolelineitemdelegate.h \
     src/models/highlighting.h \
     src/models/highlightingsmodel.h \
+    src/models/highlightingpresets.h \
     src/ui/consoletabmenu.h
 
 FORMS += \

@@ -21,7 +21,6 @@
 
 #include <QColor>
 #include <QFrame>
-#include <QItemSelection>
 
 #include "models/highlighting.h"
 
@@ -43,17 +42,23 @@ public:
 
     void showEvent(QShowEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
     void setModel(HighlightingsModel* model);
 
 public slots:
     void addHighlighting();
-    void deleteHighlighting();
     void onTextEdited(const QString& text);
-    void onSelectionChanged();
     void changeColor();
     void deleteAll();
-    void selectionChanged(const QItemSelection&, const QItemSelection&);
+
+private slots:
+    void updateButtons();
+    void deleteHighlighting(const QModelIndex& index);
+    void changeItemColor(const QModelIndex& index);
+    void loadPreset(int comboIndex);
+    void savePreset();
+    void removePreset();
 
 private:
     Ui::HighlightingsFrame* ui_;
@@ -62,6 +67,8 @@ private:
     HighlightingsModel*     model_;
 
     void refreshColorButton();
+    int  lineEditFrameInset() const;
+    void refreshPresets(const QString& current = QString());
 };
 
 #endif // HIGHLIGHTINGSFRAME_H

@@ -24,6 +24,7 @@ set(superterm_SRCS
     src/ipc/message.cpp
 	src/ipc/messagecodec.cpp
 	src/ui/widgets/clickablelabel.cpp
+	src/ui/widgets/colorswatchbutton.cpp
 	src/ui/consoletabbar.cpp
 	src/ui/consoletabmenu.cpp
 	src/ui/consoleview/consoleview.cpp
@@ -45,6 +46,7 @@ set(superterm_SRCS
 	src/ui/notificationbar.ui
 	src/ui/notificationbar.cpp
 	src/ui/highlightingsframe.cpp
+	src/ui/highlightingitemdelegate.cpp
 	src/ui/renametabframe.cpp
 	src/ui/connectionbar.ui
 	src/ui/logfilepanel.ui
@@ -66,6 +68,7 @@ set(superterm_SRCS
 	src/models/consolelinebuffer.cpp
 	src/models/consoleline.cpp
 	src/models/highlightingsmodel.cpp
+	src/models/highlightingpresets.cpp
 	superterm.qrc
 	superterm.qss
 )

@@ -36,6 +36,7 @@ public:
     void                addHighlighting(Highlighting highlighting);
     QList<Highlighting> highlightings() const;
     void                remove(const QModelIndex& index);
+    void                setColor(const QModelIndex& index, const QColor& color);
     void                removeAll();
     QColor              lineColor(QString line);
 

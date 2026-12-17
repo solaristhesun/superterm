@@ -46,6 +46,9 @@ QVariant HighlightingsModel::data(const QModelIndex &index, int role) const
     if (role == Qt::DisplayRole)
         return QVariant::fromValue(highlightings_.at(index.row()).pattern);
 
+    if (role == Qt::BackgroundRole)
+        return QVariant::fromValue(highlightings_.at(index.row()).color);
+
     if (role == Qt::DecorationRole)
     {
         QPixmap pixmap(10, 10);
@@ -62,6 +65,17 @@ void HighlightingsModel::addHighlighting(Highlighting highlighting)
     beginInsertRows(QModelIndex(), highlightings_.count(), highlightings_.count());
     highlightings_.append(highlighting);
     endInsertRows();
+
+    emit highlightingChanged();
+}
+
+void HighlightingsModel::setColor(const QModelIndex& index, const QColor& color)
+{
+    if (!index.isValid() || index.row() >= highlightings_.size())
+        return;
+
+    highlightings_[index.row()].color = color;
+    emit dataChanged(index, index);
 
     emit highlightingChanged();
 }

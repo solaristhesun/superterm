@@ -119,14 +119,6 @@ QComboBox::down-arrow {
     height: 8px;
 }
 
-QLabel#btnColor
-{
-    min-height: 28px;
-    border: 1px solid white;
-    min-width: 60px;
-    /*margin: 1px 0px 1px 0px;*/
-}
-
 QFrame#connectionBar QPushButton#btnClose
 {
     padding: 0px;
