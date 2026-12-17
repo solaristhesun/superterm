@@ -24,10 +24,10 @@
 #include <QApplication>
 #include <QAbstractButton>
 #include <QProxyStyle>
-#include <QPainter>
 #include <QStyle>
 #include <QStyleOption>
 
+#include "ui/closebuttonpainter.h"
 #include "ui/mainwindow.h"
 #include "ui/consoletab.h"
 #include "ui/consoletabbar.h"
@@ -50,23 +50,8 @@ public:
 
             QRectF buttonRect(QPointF(), QSizeF(CloseButtonSize, CloseButtonSize));
             buttonRect.moveCenter(QRectF(inset.rect).center());
-            buttonRect.adjust(0.5, 0.5, -0.5, -0.5);
 
-            const bool hovered = option->state & State_MouseOver;
-            painter->save();
-            painter->setRenderHint(QPainter::Antialiasing, true);
-            painter->setPen(Qt::NoPen);
-            painter->setBrush(hovered ? QColor(0xd9, 0x22, 0x22) : QColor(0, 0, 0, 22));
-            painter->drawRoundedRect(buttonRect, 4.0, 4.0);
-
-            const qreal crossInset = CloseButtonSize * 0.32;
-            const QRectF cross = buttonRect.adjusted(crossInset, crossInset, -crossInset, -crossInset);
-            QPen crossPen(hovered ? QColor(Qt::white) : QColor(0x6e, 0x6e, 0x6e), 1.8);
-            crossPen.setCapStyle(Qt::RoundCap);
-            painter->setPen(crossPen);
-            painter->drawLine(cross.topLeft(), cross.bottomRight());
-            painter->drawLine(cross.topRight(), cross.bottomLeft());
-            painter->restore();
+            paintCloseButton(painter, buttonRect, option->state & State_MouseOver);
             return;
         }
         QProxyStyle::drawPrimitive(element, option, painter, widget);

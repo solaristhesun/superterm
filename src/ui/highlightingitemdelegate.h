@@ -40,7 +40,6 @@ signals:
 
 private:
     QRect deleteIconRect(const QRect& rowRect) const;
-    void  paintDeleteButton(QPainter* painter, const QRect& rect, bool rowHovered, bool iconHovered) const;
 };
 
 #endif // HIGHLIGHTINGITEMDELEGATE_H

@@ -62,6 +62,7 @@ HEADERS += \
     src/ui/portscombobox.h \
     src/ui/highlightingsframe.h \
     src/ui/highlightingitemdelegate.h \
+    src/ui/closebuttonpainter.h \
     src/ui/consoletabfactory.h \
     src/ui/logfilepanel.h \
     src/misc/globals.h \

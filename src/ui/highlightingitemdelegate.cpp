@@ -20,6 +20,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 
+#include "ui/closebuttonpainter.h"
 #include "ui/highlightingitemdelegate.h"
 
 namespace
@@ -55,7 +56,7 @@ void HighlightingItemDelegate::paint(QPainter* painter, const QStyleOptionViewIt
     const QRect iconRect = deleteIconRect(rowRect);
     const bool  iconHovered = rowHovered && option.widget &&
                               iconRect.adjusted(-3, -3, 3, 3).contains(option.widget->mapFromGlobal(QCursor::pos()));
-    paintDeleteButton(painter, iconRect, rowHovered, iconHovered);
+    paintCloseButton(painter, iconRect, iconHovered, QColor(255, 255, 255, rowHovered ? 255 : 210));
 
     const QColor textColor = (color.isValid() && color.lightnessF() < 0.5) ? QColor(Qt::white) : QColor(Qt::black);
     painter->setFont(option.font);
@@ -66,35 +67,6 @@ void HighlightingItemDelegate::paint(QPainter* painter, const QStyleOptionViewIt
     painter->drawText(textRect, Qt::AlignVCenter | Qt::AlignLeft, elided);
 
     painter->restore();
-}
-
-void HighlightingItemDelegate::paintDeleteButton(QPainter* painter, const QRect& rect, bool rowHovered, bool iconHovered) const
-{
-    painter->setRenderHint(QPainter::Antialiasing, true);
-
-    const QRectF circle = QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5);
-
-    if (iconHovered)
-    {
-        painter->setPen(Qt::NoPen);
-        painter->setBrush(QColor(0xd9, 0x22, 0x22));
-    }
-    else
-    {
-        painter->setPen(QPen(QColor(0, 0, 0, rowHovered ? 110 : 70), 1.0));
-        painter->setBrush(QColor(255, 255, 255, rowHovered ? 255 : 210));
-    }
-    painter->drawEllipse(circle);
-
-    const qreal inset = rect.width() * 0.32;
-    const QRectF cross = circle.adjusted(inset, inset, -inset, -inset);
-    QPen crossPen(iconHovered ? QColor(Qt::white) : QColor(0x50, 0x50, 0x50), 1.8);
-    crossPen.setCapStyle(Qt::RoundCap);
-    painter->setPen(crossPen);
-    painter->drawLine(cross.topLeft(), cross.bottomRight());
-    painter->drawLine(cross.topRight(), cross.bottomLeft());
-
-    painter->setRenderHint(QPainter::Antialiasing, false);
 }
 
 QSize HighlightingItemDelegate::sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const
