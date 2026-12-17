@@ -14,6 +14,12 @@
 #include "ui/consoleview/consolelineitemdelegate.h"
 #include "ui/consoleview/consoleview.h"
 
+TEST(ConsoleViewTests, TimestampsAreEnabledByDefault)
+{
+    ConsoleView view;
+    EXPECT_TRUE(view.timestampsEnabled());
+}
+
 TEST(ConsoleViewTests, StyledScrollbarIsWideAndUsable)
 {
     QFile stylesheet(":/styles/superterm.qss");

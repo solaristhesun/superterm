@@ -77,6 +77,7 @@ ConsoleTab::ConsoleTab(PortEnumerator* pe, Session* session)
     qDebug() << "ConsoleTab::ConsoleTab()";
 
     ui_->setupUi(this);
+    ui_->actionToggleTimeStamps->setChecked(ui_->consoleView->timestampsEnabled());
     ui_->highlightingsFrame->setModel(highlightingsModel_);
 
     // load font from settings
@@ -116,7 +117,7 @@ ConsoleTab::ConsoleTab(PortEnumerator* pe, Session* session)
         }
         highlightingsModel_->setHighlightings(highlightings);
 
-        if (session->getUseTimeStamps())
+        if (session->getUseTimeStamps() != ui_->consoleView->timestampsEnabled())
         {
             ui_->actionToggleTimeStamps->activate(QAction::Trigger);
         }

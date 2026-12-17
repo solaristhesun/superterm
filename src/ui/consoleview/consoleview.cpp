@@ -34,7 +34,7 @@ ConsoleView::ConsoleView(QWidget *parent)
     , backgroundBrush_(Qt::SolidPattern)
     , timestampBrush_(Qt::SolidPattern)
     , timestampPen_(Qt::SolidLine)
-    , bTimestampsEnabled_(false)
+    , bTimestampsEnabled_(true)
     , bAutoScrollToBottom_(true)
     , bAutoScrollTriggered(false)
 {
