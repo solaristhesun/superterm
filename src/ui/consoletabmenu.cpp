@@ -5,8 +5,8 @@ ConsoleTabMenu::ConsoleTabMenu(Ui::ConsoleTab* ui)
     : windowsMenu_(new QMenu(this))
 {
     windowsMenu_->setTitle(tr("Align windows"));
-    windowsMenu_->addAction(ui->actionAlignVertical);
     windowsMenu_->addAction(ui->actionAlignHorizontal);
+    windowsMenu_->addAction(ui->actionAlignVertical);
     windowsMenu_->addSeparator();
     windowsMenu_->addAction(ui->actionMergeWindows);
 
