@@ -58,6 +58,7 @@ void PortItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
 
     view_->setPortName(info.shortName());
     view_->setDescription("[" + info.description() + "]");
+    view_->setBusyFlag(index.data(Qt::UserRole + 1).toBool());
     view_->setPalette(pal);
 
     painter->save();

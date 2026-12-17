@@ -9,6 +9,10 @@ superterm is the next-generation serial port terminal built for embedded softwar
 - <strong>highlighting capabilities:</strong> you will never miss an important debug message.
 - <strong>portable:</strong> superterm is available for windows and linux platforms.
 
+The port list marks ports open in superterm in red. Gray means availability is
+unknown: other applications may be using the port. Ports are not opened to check
+their status, avoiding unintended resets of attached devices.
+
 # Support
 If this software is useful to you, please consider making a donation.
 

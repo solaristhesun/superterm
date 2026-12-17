@@ -17,10 +17,10 @@
  */
 
 #include <QDebug>
-
 #include "ui/portscombobox.h"
 #include "ui/portitemdelegate.h"
 #include "serial/portenumerator.h"
+#include "serial/portendpoint.h"
 
 PortsComboBox::PortsComboBox(QWidget* parent)
     : QComboBox(parent)
@@ -66,6 +66,10 @@ void PortsComboBox::onEnumerationFinished()
         this->setCurrentDeviceName(portToBeSet_);
         portToBeSet_ = "";
     }
+    else
+    {
+        updatePortAvailability();
+    }
 }
 
 void PortsComboBox::refresh()
@@ -82,6 +86,19 @@ void PortsComboBox::refresh()
     }
 
     this->setCurrentText(currentText);
+    updatePortAvailability();
+}
+
+void PortsComboBox::updatePortAvailability()
+{
+    for (int idx = 1; idx < count(); ++idx)
+    {
+        const SerialPortInfo info = qvariant_cast<SerialPortInfo>(itemData(idx));
+        const bool busy = PortEndpoint::isPortInUse(info.portName());
+        setItemData(idx, busy, Qt::UserRole + 1);
+        setItemData(idx, busy ? tr("Port is in use by superterm") : tr("Port availability is unknown"),
+                    Qt::ToolTipRole);
+    }
 }
 
 SerialPortInfo PortsComboBox::currentPortInfo() const

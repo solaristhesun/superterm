@@ -340,6 +340,14 @@
 <context>
     <name>PortsComboBox</name>
     <message>
+        <source>Port is in use by superterm</source>
+        <translation>Port wird von superterm verwendet</translation>
+    </message>
+    <message>
+        <source>Port availability is unknown</source>
+        <translation>Port-Verfügbarkeit ist unbekannt</translation>
+    </message>
+    <message>
         <location filename="../src/ui/portscombobox.cpp" line="58"/>
         <source>Select port</source>
         <translation>Port wählen</translation>

@@ -22,6 +22,7 @@
 #include <QLocalSocket>
 #include <QObject>
 #include <QProcess>
+#include <QSet>
 
 #include "ipc/message.h"
 
@@ -34,10 +35,12 @@ class PortEndpoint : public QObject
     Q_OBJECT
 public:
     explicit PortEndpoint(QObject* parent = nullptr);
+    ~PortEndpoint() override;
 
     void    connectEndpoint(Session* session);
     void    disconnectEndpoint();
     bool    isConnected();
+    static bool isPortInUse(const QString& portName);
     quint64 writeData(const QByteArray& byteArray);
     quint64 writeSignal(const Message::Signal& signal);
     quint64 write(const QByteArray& byteArray);
@@ -58,9 +61,12 @@ public slots:
     void onSocketError(QLocalSocket::LocalSocketError error);
 
 private:
+    static QSet<PortEndpoint*> endpoints_;
     QProcess*     process_;
     QLocalServer* server_;
     QLocalSocket* socket_;
+    QString       portName_;
+    bool          portOpen_;
 };
 
 #endif // CPORTENDPOINT_H

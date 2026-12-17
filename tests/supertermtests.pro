@@ -25,6 +25,7 @@ SOURCES += \
     googlemock/src/gmock-all.cc \
     sessiontests.cpp \
     portobservertests.cpp \
+    portendpointtests.cpp \
     connectionbartests.cpp \
     consoletabbartests.cpp \
     main.cpp \

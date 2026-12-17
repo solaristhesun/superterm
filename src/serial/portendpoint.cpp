@@ -25,13 +25,39 @@
 #include "serial/portendpoint.h"
 #include "session/session.h"
 
+QSet<PortEndpoint*> PortEndpoint::endpoints_;
+
 PortEndpoint::PortEndpoint(QObject* parent)
     : QObject(parent)
     , process_(nullptr)
     , server_(nullptr)
     , socket_(nullptr)
+    , portOpen_(false)
 {
-    // currently nothing
+    endpoints_.insert(this);
+}
+
+PortEndpoint::~PortEndpoint()
+{
+    endpoints_.remove(this);
+}
+
+bool PortEndpoint::isPortInUse(const QString& portName)
+{
+    if (portName.isEmpty())
+        return false;
+
+    for (const PortEndpoint* endpoint : endpoints_)
+    {
+#if defined(Q_OS_WIN)
+        const auto caseSensitivity = Qt::CaseInsensitive;
+#else
+        const auto caseSensitivity = Qt::CaseSensitive;
+#endif
+        if (endpoint->portOpen_ && endpoint->portName_.compare(portName, caseSensitivity) == 0)
+            return true;
+    }
+    return false;
 }
 
 void PortEndpoint::onProcessFinished(int retval)
@@ -60,6 +86,15 @@ void PortEndpoint::onSocketConnection()
 
     if (socket_)
     {
+        portOpen_ = true;
+        QLocalSocket* connectedSocket = socket_;
+        connect(socket_, &QLocalSocket::disconnected, this, [this, connectedSocket]() {
+            if (socket_ == connectedSocket)
+            {
+                portOpen_ = false;
+                socket_ = nullptr;
+            }
+        });
         connect(socket_, &QLocalSocket::disconnected, socket_, &PortEndpoint::deleteLater);
         connect(socket_, &QLocalSocket::readyRead, this, &PortEndpoint::onSocketData);
         connect(socket_, QOverload<QLocalSocket::LocalSocketError>::of(&QLocalSocket::errorOccurred), this, &PortEndpoint::onSocketError);
@@ -73,7 +108,15 @@ void PortEndpoint::onSocketData()
     QByteArray array = socket_->readAll();
     while (array.size() > 0)
     {
-        emit readyRead(MessageCodec::decode(array));
+        const Message message = MessageCodec::decode(array);
+        if (message.isCmd(Message::SigCmd))
+        {
+            if (message.getSignal() == Message::IsConSig)
+                portOpen_ = false;
+            else if (message.getSignal() == Message::DoneConSig)
+                portOpen_ = true;
+        }
+        emit readyRead(message);
     }
 }
 
@@ -106,6 +149,7 @@ quint64 PortEndpoint::write(const QByteArray& byteArray)
 
 void PortEndpoint::disconnectEndpoint()
 {
+    portOpen_ = false;
     if (socket_)
     {
         delete socket_;
@@ -126,6 +170,8 @@ void PortEndpoint::disconnectEndpoint()
 
 void PortEndpoint::connectEndpoint(Session* session)
 {
+    portName_ = session->getDeviceName();
+    portOpen_ = false;
     process_ = new QProcess(this);
     server_  = new QLocalServer(this);
 

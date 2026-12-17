@@ -49,6 +49,7 @@ private:
     QString         portToBeSet_;
 
     void refresh();
+    void updatePortAvailability();
 };
 
 #endif // PORTSCOMBOBOX_H

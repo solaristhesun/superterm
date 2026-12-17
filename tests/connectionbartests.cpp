@@ -1,10 +1,12 @@
 #include "gmock/gmock.h"
 
 #include <QLineEdit>
+#include <QLabel>
 #include <QPushButton>
 #include <QSignalSpy>
 
 #include "ui/connectionbar.h"
+#include "ui/portitemview.h"
 #include "ui/portscombobox.h"
 
 TEST(ConnectionBarTests, enablesConnectWhenPortAndBaudRateAreSelected)
@@ -49,4 +51,16 @@ TEST(ConnectionBarTests, enablesConnectWhenPortAndBaudRateAreSelected)
     ports->setCurrentIndex(1);
     baudRates->clear();
     EXPECT_FALSE(connectButton->isEnabled());
+}
+
+TEST(ConnectionBarTests, portIndicatorDistinguishesBusyFromUnknown)
+{
+    PortItemView view;
+    auto* indicator = view.findChild<QLabel*>("busyLabel");
+    ASSERT_TRUE(indicator);
+    EXPECT_EQ(QString("background-color: gray"), indicator->styleSheet());
+    view.setBusyFlag(true);
+    EXPECT_EQ(QString("background-color: red"), indicator->styleSheet());
+    view.setBusyFlag(false);
+    EXPECT_EQ(QString("background-color: gray"), indicator->styleSheet());
 }
