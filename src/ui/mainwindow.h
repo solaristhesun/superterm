@@ -45,6 +45,7 @@ public:
     int         getTabCount() const;
     QRect       getTabBarRect() const;
     void        alignTabs(Qt::Orientation orientation);
+    void        mergeWindows();
 
 private:
     bool nativeEvent(const QByteArray& eventType, void* message, qintptr* result) override;

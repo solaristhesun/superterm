@@ -191,6 +191,11 @@
         <translation>Vertikal ausrichten</translation>
     </message>
     <message>
+        <location filename="../src/ui/consoletab.ui" line="220"/>
+        <source>Merge all windows</source>
+        <translation>Alle Fenster zusammenführen</translation>
+    </message>
+    <message>
         <location filename="../src/ui/consoletab.ui" line="150"/>
         <source>&amp;About superterm</source>
         <translation>Über &amp;superterm</translation>
@@ -350,7 +355,7 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="197"/>
+        <location filename="../src/ui/mainwindow.cpp" line="235"/>
         <source>A software update is available. Click here to download superterm %1.</source>
         <translation>Ein Update ist verfügbar. Hier klicken um superterm %1 herunterzuladen.</translation>
     </message>

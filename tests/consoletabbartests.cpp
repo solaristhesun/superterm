@@ -12,6 +12,8 @@
 #include <QStyleOption>
 #include <QTabWidget>
 #include <QScreen>
+#include <QPointer>
+#include <QMenu>
 
 #include "ui/consoletabbar.h"
 #include "ui/consoletab.h"
@@ -270,4 +272,91 @@ TEST(ConsoleTabBarTests, alignsASingleTabWithoutCreatingAnotherWindow)
         EXPECT_EQ(1, window.getTabCount());
         EXPECT_EQ(available, window.frameGeometry());
     }
+}
+
+namespace
+{
+void checkMerge(bool alignFirst)
+{
+    AlignmentPortEnumerator enumerator;
+    MainWindow target;
+    auto* other = new MainWindow;
+    QList<ConsoleTab*> tabs;
+    for (int i = 0; i < 4; ++i)
+    {
+        auto* tab = new ConsoleTab(&enumerator);
+        tab->setLabel(QString::number(i));
+        (i < 2 ? &target : other)->attachTab(tab);
+        tabs.append(tab);
+    }
+    target.show();
+    other->show();
+    QApplication::processEvents();
+    if (alignFirst)
+    {
+        auto* align = tabs.at(1)->findChild<QAction*>("actionAlignVertical");
+        ASSERT_TRUE(align);
+        align->trigger();
+        QApplication::processEvents();
+    }
+
+    QList<QPointer<MainWindow>> sources;
+    for (QWidget* widget : QApplication::topLevelWidgets())
+    {
+        auto* source = qobject_cast<MainWindow*>(widget);
+        if (source && source != &target && source->isVisible())
+            sources.append(source);
+    }
+    ASSERT_EQ(alignFirst ? 3 : 1, sources.size());
+
+    auto* targetTabs = target.findChild<QTabWidget*>("tabWidget");
+    ASSERT_TRUE(targetTabs);
+    targetTabs->setCurrentWidget(tabs.at(0));
+    auto* merge = tabs.at(0)->findChild<QAction*>("actionMergeWindows");
+    ASSERT_TRUE(merge);
+    bool inMenu = false;
+    for (QObject* object : merge->associatedObjects())
+    {
+        auto* menu = qobject_cast<QMenu*>(object);
+        inMenu |= menu && menu->actions().contains(merge);
+    }
+    EXPECT_TRUE(inMenu);
+    merge->trigger();
+    QApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QApplication::processEvents();
+
+    EXPECT_EQ(4, target.getTabCount());
+    EXPECT_EQ(tabs.at(0), targetTabs->currentWidget());
+    for (const auto& source : sources)
+        EXPECT_TRUE(source.isNull());
+    for (ConsoleTab* tab : tabs)
+    {
+        EXPECT_EQ(&target, tab->window());
+        const int index = targetTabs->indexOf(tab);
+        EXPECT_GE(index, 0);
+        EXPECT_EQ(tab->getLabel(), targetTabs->tabText(index));
+    }
+    tabs.at(3)->setLabel("Merged");
+    EXPECT_EQ(QString("Merged"), targetTabs->tabText(targetTabs->indexOf(tabs.at(3))));
+    EXPECT_EQ(tabs.at(0)->getLabel(), targetTabs->tabText(0));
+    if (!alignFirst)
+    {
+        for (int i = 0; i < tabs.size(); ++i)
+            EXPECT_EQ(tabs.at(i), targetTabs->widget(i));
+    }
+    merge->trigger();
+    QApplication::processEvents();
+    EXPECT_EQ(4, target.getTabCount());
+    EXPECT_EQ(tabs.at(0), targetTabs->currentWidget());
+}
+}
+
+TEST(ConsoleTabBarTests, mergesWindowsPreservingTabsAndSelection)
+{
+    checkMerge(false);
+}
+
+TEST(ConsoleTabBarTests, mergesPreviouslyAlignedWindows)
+{
+    checkMerge(true);
 }

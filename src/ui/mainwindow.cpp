@@ -39,6 +39,22 @@
 #include "misc/softwareversion.h"
 #include "session/session.h"
 
+namespace
+{
+void restoreFullScreenTabs()
+{
+    const auto openWidgets = QApplication::topLevelWidgets();
+    for (QWidget* widget : openWidgets)
+    {
+        auto* tab = qobject_cast<ConsoleTab*>(widget);
+        if (tab && tab->isFullScreen())
+        {
+            tab->toggleFullScreen();
+        }
+    }
+}
+}
+
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
     , ui_(new Ui::MainWindow)
@@ -123,15 +139,7 @@ void MainWindow::alignTabs(Qt::Orientation orientation)
     }
     const QRect available = targetScreen->availableGeometry();
 
-    const auto openWidgets = QApplication::topLevelWidgets();
-    for (QWidget* widget : openWidgets)
-    {
-        auto* tab = qobject_cast<ConsoleTab*>(widget);
-        if (tab && tab->isFullScreen())
-        {
-            tab->toggleFullScreen();
-        }
-    }
+    restoreFullScreenTabs();
 
     QList<MainWindow*> sources;
     if (getTabCount() > 0)
@@ -190,6 +198,36 @@ void MainWindow::alignTabs(Qt::Orientation orientation)
                                frame.right() - client.right(), frame.bottom() - client.bottom());
         aligned->setGeometry(tile.marginsRemoved(margins));
     }
+}
+
+void MainWindow::mergeWindows()
+{
+    restoreFullScreenTabs();
+    ConsoleTab* current = ui_->tabWidget->currentWidget();
+    const auto topLevelWidgets = QApplication::topLevelWidgets();
+    for (QWidget* widget : topLevelWidgets)
+    {
+        auto* source = qobject_cast<MainWindow*>(widget);
+        if (!source || source == this || !source->isVisible())
+        {
+            continue;
+        }
+
+        while (source->getTabCount() > 0)
+        {
+            source->ui_->tabWidget->setCurrentIndex(0);
+            attachTab(source->detachTab());
+        }
+        source->hide();
+        source->deleteLater();
+    }
+
+    if (current)
+    {
+        ui_->tabWidget->setCurrentWidget(current);
+    }
+    show();
+    activateWindow();
 }
 
 void MainWindow::showUpdateInfo(const SoftwareVersion& version)

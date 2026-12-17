@@ -728,6 +728,23 @@ void ConsoleTab::alignWindows(Qt::Orientation orientation)
     owner->alignTabs(orientation);
 }
 
+void ConsoleTab::mergeWindows()
+{
+    if (isFullScreen())
+    {
+        toggleFullScreen();
+    }
+
+    auto* owner = qobject_cast<MainWindow*>(window());
+    if (!owner)
+    {
+        qWarning() << "Cannot merge a tab without a main window";
+        return;
+    }
+
+    owner->mergeWindows();
+}
+
 void ConsoleTab::onReconnectionCancel()
 {
     portEndpoint_->writeSignal(Message::CancelConSig);

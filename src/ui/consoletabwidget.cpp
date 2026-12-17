@@ -193,8 +193,14 @@ void ConsoleTabWidget::setConsoleFont(const QFont& font)
 
 void ConsoleTabWidget::setCurrentTabText(const QString& text)
 {
-    const int curIndex = currentIndex();
-    setTabText(curIndex, text);
+    auto* tab = qobject_cast<ConsoleTab*>(sender());
+    const int index = tab ? indexOf(tab) : currentIndex();
+    if (index < 0)
+    {
+        qWarning() << "Cannot update the label of a tab outside this window";
+        return;
+    }
+    setTabText(index, text);
     tabBar_->moveButton();
 }
 

@@ -10,7 +10,9 @@ superterm is the next-generation serial port terminal built for embedded softwar
 - <strong>portable:</strong> superterm is available for windows and linux platforms.
 - <strong>window alignment:</strong> the Windows context menu separates all open
   tabs into windows on the current screen, side by side (Align horizontally) or
-  stacked (Align vertically), leaving the taskbar area free.
+  stacked (Align vertically), leaving the taskbar area free. Merge all windows
+  brings all open tabs back into the window where the action is selected, without
+  disconnecting their connections.
 
 The port list marks ports open in superterm in red. Gray means availability is
 unknown: other applications may be using the port. Ports are not opened to check

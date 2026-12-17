@@ -215,6 +215,11 @@
     <string>Align vertically</string>
    </property>
   </action>
+  <action name="actionMergeWindows">
+   <property name="text">
+    <string>Merge all windows</string>
+   </property>
+  </action>
  </widget>
  <customwidgets>
   <customwidget>
@@ -591,6 +596,22 @@
     </hint>
    </hints>
   </connection>
+  <connection>
+   <sender>actionMergeWindows</sender>
+   <signal>triggered()</signal>
+   <receiver>ConsoleTab</receiver>
+   <slot>mergeWindows()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>581</x>
+     <y>137</y>
+    </hint>
+   </hints>
+  </connection>
  </connections>
  <slots>
   <slot>onConnectClicked()</slot>
@@ -618,5 +639,6 @@
   <slot>showLogToFileFrame()</slot>
   <slot>alignWindowsHorizontally()</slot>
   <slot>alignWindowsVertically()</slot>
+  <slot>mergeWindows()</slot>
  </slots>
 </ui>

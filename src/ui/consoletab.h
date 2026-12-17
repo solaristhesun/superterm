@@ -88,6 +88,7 @@ public slots:
     void toggleTimeStamps();
     void alignWindowsHorizontally();
     void alignWindowsVertically();
+    void mergeWindows();
 
 signals:
     void labelChanged(const QString&);

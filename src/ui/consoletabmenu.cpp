@@ -7,6 +7,8 @@ ConsoleTabMenu::ConsoleTabMenu(Ui::ConsoleTab* ui)
     windowsMenu_->setTitle(tr("Align windows"));
     windowsMenu_->addAction(ui->actionAlignVertical);
     windowsMenu_->addAction(ui->actionAlignHorizontal);
+    windowsMenu_->addSeparator();
+    windowsMenu_->addAction(ui->actionMergeWindows);
 
     this->addAction(ui->actionConnection);
     this->addAction(ui->actionLogging);
