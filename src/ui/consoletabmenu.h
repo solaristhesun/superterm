@@ -10,6 +10,8 @@ class ConsoleTab;
 
 class ConsoleTabMenu: public QMenu
 {
+    Q_OBJECT
+
 public:
     ConsoleTabMenu(Ui::ConsoleTab* ui);
 private:

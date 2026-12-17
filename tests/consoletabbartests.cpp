@@ -1,6 +1,7 @@
 #include "gmock/gmock.h"
 
 #include <QApplication>
+#include <QAction>
 #include <QAbstractButton>
 #include <QFile>
 #include <QImage>
@@ -10,9 +11,12 @@
 #include <QStyle>
 #include <QStyleOption>
 #include <QTabWidget>
+#include <QScreen>
 
 #include "ui/consoletabbar.h"
+#include "ui/consoletab.h"
 #include "ui/mainwindow.h"
+#include "serial/portenumerator.h"
 
 namespace
 {
@@ -151,4 +155,119 @@ TEST(ConsoleTabBarTests, continuesMovingTheDetachedWindow)
     EXPECT_EQ(detachedPosition + delta, detached->pos());
     sendMouseEvent(bar, QEvent::MouseButtonRelease, detachedLocal + delta, detachedGlobal + delta, Qt::LeftButton, Qt::NoButton);
     delete detached;
+}
+
+namespace
+{
+class AlignmentPortEnumerator : public PortEnumerator
+{
+public:
+    ~AlignmentPortEnumerator()
+    {
+        thread()->quit();
+        thread()->wait();
+    }
+};
+
+void checkAlignment(Qt::Orientation orientation, const char* actionName)
+{
+    AlignmentPortEnumerator enumerator;
+    MainWindow source;
+    MainWindow other;
+    auto* first = new ConsoleTab(&enumerator);
+    auto* second = new ConsoleTab(&enumerator);
+    auto* third = new ConsoleTab(&enumerator);
+    source.attachTab(first);
+    source.attachTab(second);
+    other.attachTab(third);
+    if (orientation == Qt::Vertical)
+        source.showMaximized();
+    else
+        source.show();
+    other.show();
+    QApplication::processEvents();
+    const QRect available = source.screen()->availableGeometry();
+    auto* action = second->findChild<QAction*>(actionName);
+    ASSERT_TRUE(action);
+    action->trigger();
+    QApplication::processEvents();
+
+    const QList<ConsoleTab*> tabs{first, second, third};
+    QList<MainWindow*> aligned;
+    for (ConsoleTab* tab : tabs)
+    {
+        auto* owner = qobject_cast<MainWindow*>(tab->window());
+        EXPECT_TRUE(owner);
+        if (!owner)
+            continue;
+        EXPECT_EQ(1, owner->getTabCount());
+        EXPECT_TRUE(owner->isVisible());
+        EXPECT_FALSE(aligned.contains(owner));
+        aligned.append(owner);
+    }
+    ASSERT_EQ(3, aligned.size());
+    for (int i = 0; i < aligned.size(); ++i)
+    {
+        QRect expected = available;
+        const int extent = orientation == Qt::Horizontal ? available.width() : available.height();
+        const int start = extent * i / aligned.size();
+        const int end = extent * (i + 1) / aligned.size();
+        if (orientation == Qt::Horizontal)
+        {
+            expected.setLeft(available.left() + start);
+            expected.setWidth(end - start);
+        }
+        else
+        {
+            expected.setTop(available.top() + start);
+            expected.setHeight(end - start);
+        }
+        EXPECT_EQ(expected, aligned.at(i)->frameGeometry());
+    }
+
+    second->setLabel("Moved");
+    EXPECT_EQ(QString("Moved"), aligned.at(1)->findChild<QTabWidget*>()->tabText(0));
+    EXPECT_EQ(first->getLabel(), source.findChild<QTabWidget*>()->tabText(0));
+    action->trigger();
+    QApplication::processEvents();
+    for (MainWindow* owner : aligned)
+        EXPECT_EQ(1, owner->getTabCount());
+
+    for (MainWindow* owner : aligned)
+    {
+        if (owner != &source && owner != &other)
+            delete owner;
+    }
+}
+}
+
+TEST(ConsoleTabBarTests, alignsAllOpenTabsHorizontally)
+{
+    checkAlignment(Qt::Horizontal, "actionAlignHorizontal");
+}
+
+TEST(ConsoleTabBarTests, alignsAllOpenTabsVertically)
+{
+    checkAlignment(Qt::Vertical, "actionAlignVertical");
+}
+
+TEST(ConsoleTabBarTests, alignsASingleTabWithoutCreatingAnotherWindow)
+{
+    AlignmentPortEnumerator enumerator;
+    MainWindow window;
+    auto* tab = new ConsoleTab(&enumerator);
+    window.attachTab(tab);
+    window.show();
+    QApplication::processEvents();
+    const QRect available = window.screen()->availableGeometry();
+    for (const char* actionName : {"actionAlignHorizontal", "actionAlignVertical"})
+    {
+        auto* action = tab->findChild<QAction*>(actionName);
+        ASSERT_TRUE(action);
+        action->trigger();
+        QApplication::processEvents();
+        EXPECT_EQ(&window, tab->window());
+        EXPECT_EQ(1, window.getTabCount());
+        EXPECT_EQ(available, window.frameGeometry());
+    }
 }

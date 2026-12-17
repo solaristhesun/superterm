@@ -87,6 +87,7 @@ public slots:
     void clearTab();
     void toggleTimeStamps();
     void alignWindowsHorizontally();
+    void alignWindowsVertically();
 
 signals:
     void labelChanged(const QString&);
@@ -106,6 +107,7 @@ private:
     void createContextMenu();
     void escapeSpecialChars(QByteArray& data);
     void destroySession();
+    void alignWindows(Qt::Orientation orientation);
 };
 
 #endif // CONSOLETAB_H

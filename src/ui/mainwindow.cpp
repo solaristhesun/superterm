@@ -21,6 +21,9 @@
 #include <QRect>
 #include <QString>
 #include <QShortcut>
+#include <QApplication>
+#include <QScreen>
+#include <QLayout>
 
 #if defined(Q_OS_WIN)
 #include "windows.h"
@@ -103,10 +106,90 @@ ConsoleTab* MainWindow::detachTab()
 
     ConsoleTab* tab = ui_->tabWidget->widget(curIndex);
     ui_->tabWidget->removeTab(curIndex);
+    QObject::disconnect(tab, &ConsoleTab::labelChanged, ui_->tabWidget, &ConsoleTabWidget::setCurrentTabText);
 
     qDebug() << "detaching tab" << tab->getLabel() << "from" << this;
 
     return tab;
+}
+
+void MainWindow::alignTabs(Qt::Orientation orientation)
+{
+    QScreen* targetScreen = screen();
+    if (!targetScreen)
+    {
+        qWarning() << "Cannot align windows without a screen";
+        return;
+    }
+    const QRect available = targetScreen->availableGeometry();
+
+    const auto openWidgets = QApplication::topLevelWidgets();
+    for (QWidget* widget : openWidgets)
+    {
+        auto* tab = qobject_cast<ConsoleTab*>(widget);
+        if (tab && tab->isFullScreen())
+        {
+            tab->toggleFullScreen();
+        }
+    }
+
+    QList<MainWindow*> sources;
+    if (getTabCount() > 0)
+    {
+        sources.append(this);
+    }
+    const auto topLevelWidgets = QApplication::topLevelWidgets();
+    for (QWidget* widget : topLevelWidgets)
+    {
+        auto* other = qobject_cast<MainWindow*>(widget);
+        if (other && other != this && other->isVisible() && other->getTabCount() > 0)
+        {
+            sources.append(other);
+        }
+    }
+
+    QList<MainWindow*> windows;
+    for (MainWindow* source : sources)
+    {
+        windows.append(source);
+        while (source->getTabCount() > 1)
+        {
+            source->ui_->tabWidget->setCurrentIndex(1);
+            ConsoleTab* tab = source->detachTab();
+            auto* destination = new MainWindow;
+            destination->attachTab(tab);
+            windows.append(destination);
+        }
+    }
+
+    const int count = windows.size();
+    for (int i = 0; i < count; ++i)
+    {
+        MainWindow* aligned = windows.at(i);
+        aligned->showNormal();
+        aligned->layout()->setSizeConstraint(QLayout::SetNoConstraint);
+        aligned->setMinimumSize(0, 0);
+        QRect tile = available;
+        const int extent = orientation == Qt::Horizontal ? available.width() : available.height();
+        const int start = int(qint64(extent) * i / count);
+        const int end = int(qint64(extent) * (i + 1) / count);
+        if (orientation == Qt::Horizontal)
+        {
+            tile.setLeft(available.left() + start);
+            tile.setWidth(end - start);
+        }
+        else
+        {
+            tile.setTop(available.top() + start);
+            tile.setHeight(end - start);
+        }
+
+        const QRect frame = aligned->frameGeometry();
+        const QRect client = aligned->geometry();
+        const QMargins margins(client.left() - frame.left(), client.top() - frame.top(),
+                               frame.right() - client.right(), frame.bottom() - client.bottom());
+        aligned->setGeometry(tile.marginsRemoved(margins));
+    }
 }
 
 void MainWindow::showUpdateInfo(const SoftwareVersion& version)

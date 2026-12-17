@@ -575,6 +575,22 @@
     </hint>
    </hints>
   </connection>
+  <connection>
+   <sender>actionAlignVertical</sender>
+   <signal>triggered()</signal>
+   <receiver>ConsoleTab</receiver>
+   <slot>alignWindowsVertically()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>581</x>
+     <y>137</y>
+    </hint>
+   </hints>
+  </connection>
  </connections>
  <slots>
   <slot>onConnectClicked()</slot>
@@ -601,5 +617,6 @@
   <slot>toggleTimeStamps()</slot>
   <slot>showLogToFileFrame()</slot>
   <slot>alignWindowsHorizontally()</slot>
+  <slot>alignWindowsVertically()</slot>
  </slots>
 </ui>

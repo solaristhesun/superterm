@@ -703,7 +703,29 @@ void ConsoleTab::showLogToFileFrame()
 
 void ConsoleTab::alignWindowsHorizontally()
 {
-    qDebug() << "align" << mainWindow_->getTabCount();
+    alignWindows(Qt::Horizontal);
+}
+
+void ConsoleTab::alignWindowsVertically()
+{
+    alignWindows(Qt::Vertical);
+}
+
+void ConsoleTab::alignWindows(Qt::Orientation orientation)
+{
+    if (isFullScreen())
+    {
+        toggleFullScreen();
+    }
+
+    auto* owner = qobject_cast<MainWindow*>(window());
+    if (!owner)
+    {
+        qWarning() << "Cannot align a tab without a main window";
+        return;
+    }
+
+    owner->alignTabs(orientation);
 }
 
 void ConsoleTab::onReconnectionCancel()

@@ -44,6 +44,7 @@ public:
     ConsoleTab* detachTab();
     int         getTabCount() const;
     QRect       getTabBarRect() const;
+    void        alignTabs(Qt::Orientation orientation);
 
 private:
     bool nativeEvent(const QByteArray& eventType, void* message, qintptr* result) override;
