@@ -193,7 +193,8 @@ QTabBar::tab
                                 stop: 0 #E1E1E1, stop: 0.4 #DDDDdd,
                                 stop: 0.5 #D8D8D8, stop: 1.0 #D3D3D3);
     border-top: 1px solid #adadad; /*#C4C4C3;*/
-    border-left: 1px solid #adadad; /*#C4C4C3;*/
+    
+    border-left: 0;
     border-bottom: 1px solid #adadad; /*#C4C4C3;*/
     border-right: 0;
 
@@ -201,9 +202,11 @@ QTabBar::tab
     border-bottom-left-radius: 0px;
 
     min-height: 30px;
-    width: 25px;
+    width: 30px;
 
     padding: 2px;
+    padding-left: 1px;
+    padding-right: 3px;
     padding-top: 6px;
     padding-bottom: 16px;
 

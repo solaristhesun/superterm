@@ -14,6 +14,7 @@
 #include <QScreen>
 #include <QPointer>
 #include <QMenu>
+#include <QPushButton>
 
 #include "ui/consoletabbar.h"
 #include "ui/consoletab.h"
@@ -28,6 +29,41 @@ void sendMouseEvent(QWidget* widget, QEvent::Type type, const QPoint& local,
     QMouseEvent event(type, QPointF(local), QPointF(global), button, buttons, Qt::NoModifier);
     QApplication::sendEvent(widget, &event);
 }
+}
+
+TEST(ConsoleTabBarTests, addButtonRemainsCenteredBelowLastTab)
+{
+    QFile style(":/styles/superterm.qss");
+    ASSERT_TRUE(style.open(QIODevice::ReadOnly));
+    ConsoleTabBar bar;
+    bar.setShape(QTabBar::RoundedWest);
+    bar.setStyleSheet(style.readAll());
+    bar.addTab("First");
+    bar.show();
+    QApplication::processEvents();
+
+    auto* button = bar.findChild<QPushButton*>("addTabBtn");
+    ASSERT_TRUE(button);
+    const auto checkPosition = [&]() {
+        const QRect lastTab = bar.tabRect(bar.count() - 1);
+        EXPECT_LE(qAbs(button->geometry().center().x() - lastTab.center().x()), 1);
+        EXPECT_EQ(lastTab.bottom() + 4, button->y());
+    };
+    checkPosition();
+
+    bar.addTab("Second");
+    QApplication::processEvents();
+    checkPosition();
+    bar.resize(bar.width() + 40, bar.height() + 40);
+    QApplication::processEvents();
+    checkPosition();
+    bar.removeTab(1);
+    QApplication::processEvents();
+    checkPosition();
+
+    QSignalSpy clicked(&bar, &ConsoleTabBar::addButtonClicked);
+    button->click();
+    EXPECT_EQ(1, clicked.count());
 }
 
 TEST(ConsoleTabBarTests, closeButtonsHaveSpaceAboveAndRemainClickable)
@@ -52,17 +88,21 @@ TEST(ConsoleTabBarTests, closeButtonsHaveSpaceAboveAndRemainClickable)
     {
         auto* button = qobject_cast<QAbstractButton*>(bar->tabButton(i, side));
         ASSERT_TRUE(button);
-        EXPECT_GE(button->height(), button->sizeHint().height() + 6);
+        EXPECT_GE(button->height(), button->sizeHint().height() + 10);
 
         QImage icon(button->size(), QImage::Format_ARGB32_Premultiplied);
         icon.fill(Qt::transparent);
         QStyleOption option;
         option.initFrom(button);
         option.state |= QStyle::State_Enabled | QStyle::State_Raised | QStyle::State_Selected;
+        option.state &= ~QStyle::State_MouseOver;
         QPainter painter(&icon);
         button->style()->drawPrimitive(QStyle::PE_IndicatorTabClose, &option, &painter, button);
         painter.end();
         int firstIconRow = icon.height();
+        int firstIconColumn = icon.width();
+        int lastIconRow = -1;
+        int lastIconColumn = -1;
         for (int y = 0; y < icon.height(); ++y)
         {
             for (int x = 0; x < icon.width(); ++x)
@@ -70,11 +110,35 @@ TEST(ConsoleTabBarTests, closeButtonsHaveSpaceAboveAndRemainClickable)
                 if (qAlpha(icon.pixel(x, y)) != 0)
                 {
                     firstIconRow = qMin(firstIconRow, y);
+                    firstIconColumn = qMin(firstIconColumn, x);
+                    lastIconRow = qMax(lastIconRow, y);
+                    lastIconColumn = qMax(lastIconColumn, x);
                 }
             }
         }
-        EXPECT_GE(firstIconRow, 6);
-        EXPECT_LT(firstIconRow, icon.height());
+        EXPECT_GE(firstIconRow, 10);
+        EXPECT_EQ(18, lastIconRow - firstIconRow + 1);
+        EXPECT_EQ(18, lastIconColumn - firstIconColumn + 1);
+
+        QImage hoveredIcon(button->size(), QImage::Format_ARGB32_Premultiplied);
+        hoveredIcon.fill(Qt::transparent);
+        option.state |= QStyle::State_MouseOver;
+        QPainter hoveredPainter(&hoveredIcon);
+        button->style()->drawPrimitive(QStyle::PE_IndicatorTabClose, &option, &hoveredPainter, button);
+        hoveredPainter.end();
+        bool hasRedHoverFill = false;
+        for (int y = 0; y < hoveredIcon.height() && !hasRedHoverFill; ++y)
+        {
+            for (int x = 0; x < hoveredIcon.width(); ++x)
+            {
+                if (hoveredIcon.pixelColor(x, y) == QColor(0xd9, 0x22, 0x22))
+                {
+                    hasRedHoverFill = true;
+                    break;
+                }
+            }
+        }
+        EXPECT_TRUE(hasRedHoverFill);
 
         QSignalSpy closeRequested(bar, &QTabBar::tabCloseRequested);
         button->click();

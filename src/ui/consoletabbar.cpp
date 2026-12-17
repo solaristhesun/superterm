@@ -24,6 +24,7 @@
 #include <QApplication>
 #include <QAbstractButton>
 #include <QProxyStyle>
+#include <QPainter>
 #include <QStyle>
 #include <QStyleOption>
 
@@ -33,7 +34,8 @@
 
 namespace
 {
-constexpr int CloseButtonTopSpacing = 6;
+constexpr int CloseButtonTopSpacing = 10;
+constexpr int CloseButtonSize = 18;
 
 class SpacedTabCloseStyle : public QProxyStyle
 {
@@ -45,7 +47,26 @@ public:
         {
             QStyleOption inset(*option);
             inset.rect.adjust(0, CloseButtonTopSpacing, 0, 0);
-            QProxyStyle::drawPrimitive(element, &inset, painter, widget);
+
+            QRectF buttonRect(QPointF(), QSizeF(CloseButtonSize, CloseButtonSize));
+            buttonRect.moveCenter(QRectF(inset.rect).center());
+            buttonRect.adjust(0.5, 0.5, -0.5, -0.5);
+
+            const bool hovered = option->state & State_MouseOver;
+            painter->save();
+            painter->setRenderHint(QPainter::Antialiasing, true);
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(hovered ? QColor(0xd9, 0x22, 0x22) : QColor(0, 0, 0, 22));
+            painter->drawRoundedRect(buttonRect, 4.0, 4.0);
+
+            const qreal crossInset = CloseButtonSize * 0.32;
+            const QRectF cross = buttonRect.adjusted(crossInset, crossInset, -crossInset, -crossInset);
+            QPen crossPen(hovered ? QColor(Qt::white) : QColor(0x6e, 0x6e, 0x6e), 1.8);
+            crossPen.setCapStyle(Qt::RoundCap);
+            painter->setPen(crossPen);
+            painter->drawLine(cross.topLeft(), cross.bottomRight());
+            painter->drawLine(cross.topRight(), cross.bottomLeft());
+            painter->restore();
             return;
         }
         QProxyStyle::drawPrimitive(element, option, painter, widget);
@@ -87,11 +108,12 @@ void ConsoleTabBar::tabInserted(int index)
     auto* closeButton = qobject_cast<QAbstractButton*>(tabButton(index, side));
     if (closeButton)
     {
-        const int nativeHeight = closeButton->sizeHint().height();
+        const QSize nativeSize = closeButton->sizeHint();
         auto* closeStyle = new SpacedTabCloseStyle;
         closeStyle->setParent(closeButton);
         closeButton->setStyle(closeStyle);
-        closeButton->setMinimumHeight(nativeHeight + CloseButtonTopSpacing);
+        closeButton->setMinimumSize(qMax(nativeSize.width(), CloseButtonSize),
+                                    qMax(nativeSize.height(), CloseButtonSize) + CloseButtonTopSpacing);
     }
 
     moveButton();
@@ -108,8 +130,9 @@ void ConsoleTabBar::moveButton()
 
     if (iLastTabIndex != -1)
     {
-        QRect rect = tabRect(iLastTabIndex);
-        addTabButton_->move(rect.bottomRight().x() - 28+1, rect.bottom()+4);
+        const QRect rect = tabRect(iLastTabIndex);
+        addTabButton_->move(rect.left() + (rect.width() - addTabButton_->width()) / 2,
+                            rect.bottom() + 4);
     }
 }
 
@@ -117,6 +140,12 @@ void ConsoleTabBar::showEvent(QShowEvent* event)
 {
     moveButton();
     QTabBar::showEvent(event);
+}
+
+void ConsoleTabBar::resizeEvent(QResizeEvent* event)
+{
+    QTabBar::resizeEvent(event);
+    moveButton();
 }
 
 void ConsoleTabBar::mouseReleaseEvent(QMouseEvent* event)
